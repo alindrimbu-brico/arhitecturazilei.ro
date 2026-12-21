@@ -3170,6 +3170,57 @@ renderAll();
 setView("rutina");
 </script>
 
-
+<!-- PWA: Service Worker + buton discret „Instalează aplicația” (Android/Chrome 1-click + iPhone/Safari 3 pași) -->
+<style>
+#az-pwa-bar{position:fixed;right:16px;bottom:16px;z-index:999;display:flex;align-items:center;gap:8px}
+#az-pwa-btn{background:#181429;color:#F7F4EA;border:1px solid rgba(201,162,39,.55);border-radius:999px;padding:10px 16px;font:600 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:8px}
+#az-pwa-btn:hover{background:#C9A227;color:#0D0B16;border-color:#C9A227}
+#az-pwa-modal{position:fixed;inset:0;background:rgba(13,11,22,.72);display:grid;place-items:center;z-index:9999;padding:16px}
+#az-pwa-modal[hidden]{display:none}
+#az-pwa-dlg{background:#181429;color:#F7F4EA;border:1px solid rgba(201,162,39,.4);border-radius:14px;max-width:420px;width:100%;padding:22px;position:relative;font:400 14px/1.6 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#az-pwa-dlg h3{margin:0 0 10px;font-size:17px;color:#E8CB6E}
+#az-pwa-dlg p{margin:0}
+#az-pwa-x{position:absolute;top:10px;right:12px;background:none;border:none;color:#B8B2C8;font-size:22px;cursor:pointer}
+</style>
+<div id="az-pwa-bar">
+  <button type="button" id="az-pwa-btn" aria-label="Instalează aplicația Arhitectura Zilei">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    <span>Instalează aplicația</span>
+  </button>
+</div>
+<div id="az-pwa-modal" hidden>
+  <div id="az-pwa-dlg" role="dialog" aria-modal="true" aria-label="Instalare Arhitectura Zilei">
+    <button type="button" id="az-pwa-x" aria-label="Închide" onclick="document.getElementById('az-pwa-modal').hidden=true">×</button>
+    <h3>Instalează Arhitectura Zilei pe telefon</h3>
+    <p><strong>iPhone / Safari:</strong> apasă <strong>Share (↑)</strong> din bara de jos → <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br><br><strong>Android / Chrome / Edge:</strong> apasă meniul <strong>⋮</strong> din dreapta sus → <strong>Instalează aplicația</strong> (funcționează și offline).</p>
+  </div>
+</div>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
+  }
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var bar = document.getElementById('az-pwa-bar');
+  if (standalone && bar) { bar.style.display = 'none'; return; }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  var btn = document.getElementById('az-pwa-btn');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function(r){
+          if (r && r.outcome === 'accepted' && bar) bar.style.display = 'none';
+          deferred = null;
+        });
+      } else {
+        var m = document.getElementById('az-pwa-modal');
+        if (m) m.hidden = false;
+      }
+    });
+  }
+})();
+</script>
 
 </body></html>
