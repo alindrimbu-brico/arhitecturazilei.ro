@@ -1,0 +1,1440 @@
+/* =========================================================
+   Arhitectura Zilei — Aerisire, Grafică & Dual Layout
+   Atelier (B — Bară laterală, implicit) ↔ Atlas (A — Meniu sus pe benzi)
+   Păstrează 100% din estetica editorială (Newsreader + Hanken + JetBrains Mono,
+   paleta cald-lavandă, cele 5 culori circadiene și casetele MECANISM).
+   ========================================================= */
+
+:root {
+  --az-sb-w: 264px;
+  --az-max-atelier: 1280px;
+  --az-max-atlas: 1380px;
+}
+
+/* ---------- Scară tipografică mai amplă și titluri mai clare ---------- */
+body .wrap {
+  max-width: var(--az-max-atlas);
+  padding: 0 32px;
+}
+
+body main {
+  padding: 28px 0 84px;
+}
+
+body .hero h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.09;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+}
+
+body .hero .sub {
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.62;
+  max-width: 60ch;
+}
+
+body .sec-title {
+  margin: 56px 0 18px;
+  gap: 16px;
+}
+
+body .sec-title h2 {
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.az-chapter-kicker {
+  display: inline-block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+/* ---------- DUAL LAYOUT: ATELIER (B — implicit, bară laterală desktop) ---------- */
+.az-sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  html[data-layout="atelier"] body {
+    padding-left: var(--az-sb-w);
+  }
+  html[data-layout="atelier"] .topbar {
+    display: none;
+  }
+  html[data-layout="atelier"] .az-sidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--az-sb-w);
+    z-index: 40;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 18px 14px 16px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  html[data-layout="atelier"] .wrap {
+    max-width: var(--az-max-atelier);
+    padding: 0 36px;
+  }
+  html[data-layout="atelier"] .readbar {
+    left: var(--az-sb-w);
+  }
+}
+
+.az-sb-head {
+  padding: 4px 8px 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.az-sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.az-sb-brand .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent);
+  flex: 0 0 auto;
+  transition: background 0.4s ease;
+}
+
+.az-sb-brand b {
+  display: block;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.az-sb-brand small {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.az-sb-nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.az-sb-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.az-sb-glabel {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0 10px 6px;
+}
+
+.az-sb-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: left;
+  transition: background 0.16s, color 0.16s;
+}
+
+.az-sb-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.az-sb-item.active {
+  background: color-mix(in oklab, var(--accent) 13%, var(--surface));
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.az-sb-item.active .az-sb-ico {
+  color: var(--accent);
+}
+
+.az-sb-ico {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 17px;
+  color: var(--ink-3);
+}
+
+.az-sb-ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+.az-sb-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.az-sb-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.az-sb-item.active .az-sb-badge {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Dock jos în Sidebar */
+.az-sb-dock {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.az-sb-auth .az-top-gbtn,
+.az-sb-auth .az-top-user {
+  width: 100%;
+  justify-content: center;
+  height: 38px;
+  font-size: 13.5px;
+}
+
+.az-sb-streak {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+}
+
+.az-sb-snum {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-right: 6px;
+}
+
+.az-sb-slab {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.az-sb-spct {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Comutator Layout Atelier (B) ↔ Atlas (A) */
+.az-layout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.az-layout-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+
+.az-layout-btn svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  flex: 0 0 15px;
+}
+
+.az-layout-swap {
+  margin-left: auto;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.az-layout-btn.compact {
+  padding: 5px 10px;
+  border-radius: 999px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.az-layout-btn.compact .az-layout-swap {
+  display: none;
+}
+
+.az-sb-utils {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.az-sb-install {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.az-sb-install:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.az-sb-install svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- TOPBAR GRUPAT (Atlas A pe desktop + compact pe mobil) ---------- */
+body .topbar {
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+body .topbar .wrap {
+  max-width: 1440px;
+  padding: 0 20px;
+}
+
+body .topbar .topbar-in {
+  height: 70px;
+  gap: 10px;
+}
+
+body .topbar .tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.az-tabs-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface-2) 65%, transparent);
+}
+
+.az-tabs-grp-library {
+  background: transparent;
+  padding: 0;
+}
+
+.az-tabs-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line-strong);
+  margin: 0 3px;
+  flex: 0 0 1px;
+}
+
+body .topbar .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+body .topbar .tools-right {
+  gap: 8px;
+  padding-left: 10px;
+}
+
+@media (max-width: 1340px) and (min-width: 1024px) {
+  body .topbar .az-tab-ico {
+    display: none;
+  }
+  body .topbar .tab {
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+  body .topbar .streak .lab {
+    display: none;
+  }
+}
+
+.az-tab-ico {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+}
+
+.az-tab-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+body .topbar .tab[aria-selected="true"] .az-tab-ico {
+  opacity: 1;
+}
+
+.az-mob-menu-btn {
+  display: none;
+}
+
+/* ---------- BANDA HERO CU CADRAN SOLAR CIRCADIAN 24H ---------- */
+.az-hero-band {
+  background: linear-gradient(145deg, color-mix(in oklab, var(--accent) 7%, var(--surface)), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.az-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(260px, 0.78fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.az-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Cadran Solar SVG */
+.az-dial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: color-mix(in oklab, var(--ground) 72%, var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px 12px;
+}
+
+.az-dial-svg {
+  width: 100%;
+  max-width: 246px;
+  height: auto;
+  display: block;
+}
+
+.az-dial-tick {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  fill: var(--ink-3);
+}
+
+.az-dial-seg {
+  cursor: pointer;
+  transition: stroke-opacity 0.2s, stroke-width 0.2s;
+}
+
+.az-dial-seg:hover {
+  stroke-opacity: 0.9;
+}
+
+.az-dial-kicker {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  fill: var(--ink-3);
+}
+
+.az-dial-name {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.az-dial-time {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.az-dial-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.az-dial-brain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bc, var(--accent)) 13%, var(--surface));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.az-dial-brain i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bc, var(--accent));
+}
+
+.az-dial-hint {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* ---------- 5 CARDURI-TAB CIRCADIENE ILUSTRATE (fără trunchieri!) ---------- */
+.az-wstrip-wrap {
+  margin-top: 22px;
+}
+
+.az-wstrip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.az-wcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s, transform 0.15s, box-shadow 0.18s, background 0.18s;
+}
+
+.az-wcard:hover {
+  border-color: var(--wc);
+  transform: translateY(-1px);
+}
+
+.az-wcard.active {
+  border-color: var(--wc);
+  background: color-mix(in oklab, var(--wc) 9%, var(--surface));
+  box-shadow: 0 6px 20px -12px color-mix(in oklab, var(--wc) 65%, transparent);
+}
+
+.az-wcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.az-wcard-emb {
+  width: 30px;
+  height: 30px;
+  color: var(--wc);
+  display: inline-flex;
+  flex: 0 0 30px;
+}
+
+.az-wcard-emb svg {
+  width: 30px;
+  height: 30px;
+}
+
+.az-wcard-idx {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.az-wcard-now {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--wc);
+  color: #fff;
+}
+
+.az-wcard-name {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.az-wcard-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.az-wcard-cnt {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.az-wcard-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.az-wcard-bar i {
+  display: block;
+  height: 100%;
+  background: var(--wc);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+#arcBar {
+  display: none;
+}
+
+#arcNote {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ---------- ZONA DE LUCRU RUTINĂ (ATELIER B vs ATLAS A) ---------- */
+/* Ascundem vechiul rail duplicat: cele 5 carduri ilustrate de sus îl înlocuiesc complet */
+body .routine {
+  display: block;
+}
+body .rail {
+  display: none;
+}
+
+.az-work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: 28px;
+  align-items: start;
+  margin-top: 28px;
+}
+
+.az-today-aside {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* În modul ATLAS (A): zona de lucru e pe toată lățimea + pași pe 2 coloane,
+   iar panoul „Azi” devine banda dedicată pe 3 coloane dedesubt! */
+@media (min-width: 1024px) {
+  html[data-layout="atlas"] .az-work-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  html[data-layout="atlas"] .az-today-aside {
+    position: static;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    padding: 26px;
+    border-radius: 20px;
+    background: color-mix(in oklab, var(--surface-2) 60%, var(--ground));
+    border: 1px solid var(--line);
+  }
+  html[data-layout="atlas"] .az-today-aside-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  /* Pași editoriali pe 2 coloane în Atlas A: Acțiune stânga | Mecanism dreapta */
+  html[data-layout="atlas"] .step > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  html[data-layout="atlas"] .step > div .step-top,
+  html[data-layout="atlas"] .step > div .step-body,
+  html[data-layout="atlas"] .step > div .step-actions {
+    grid-column: 1;
+  }
+  html[data-layout="atlas"] .step > div .mech {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+  }
+}
+
+.az-today-aside-head {
+  display: none;
+}
+
+.az-today-aside-head h3 {
+  font-size: 24px;
+  color: var(--ink);
+}
+
+/* Card Progres Azi */
+.az-prog-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.az-prog-ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.az-prog-ring {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+}
+
+.az-prog-pct {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.az-prog-info b {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+  margin-top: 3px;
+}
+
+.az-prog-info span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+/* Cardurile Reper + Google Calendar din panoul Azi */
+.az-today-aside .reper {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 16px;
+}
+
+.az-today-aside .reper-side {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.az-today-aside .az-cta-strip {
+  margin: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 16px;
+}
+
+.az-today-aside .az-cta-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.az-today-aside .az-cta-acts .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* ---------- BLOCK HEAD AERISIT CU EMBLEMĂ + CONTROALE INLINE ---------- */
+body .block-head {
+  padding: 24px 28px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+
+.az-bh-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.az-bh-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.az-bh-emb {
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  flex: 0 0 44px;
+}
+
+.az-bh-emb svg {
+  width: 44px;
+  height: 44px;
+}
+
+body .block-head h2 {
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.1;
+}
+
+.az-bh-pill {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  color: var(--ink);
+  border: 1px solid color-mix(in oklab, var(--accent) 28%, var(--line));
+  white-space: nowrap;
+}
+
+.az-bh-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.az-bh-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.az-bh-ctrl b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Pașii mai aerisiți + mod compact opțional pentru mecanisme */
+body .steps {
+  gap: 14px;
+}
+
+body .step {
+  padding: 20px 22px;
+  border-radius: 16px;
+  gap: 16px;
+}
+
+body .step-title {
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.az-mech-compact .step .mech {
+  display: none;
+}
+
+.az-mech-compact .step.mech-open .mech {
+  display: block;
+}
+
+.az-mech-toggle {
+  display: none;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+  padding: 4px 0;
+}
+
+.az-mech-compact .az-mech-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- BANDA INFERIOARĂ: PANORAMA CELOR 26 DE PAȘI ---------- */
+.az-overview-band {
+  margin-top: 64px;
+  padding: 36px 32px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.az-overview-band .sec-title {
+  margin-top: 0;
+}
+
+body .ov-grid {
+  gap: 12px;
+}
+
+@media (min-width: 1120px) {
+  .az-overview-band .ov-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+body .ov-card {
+  padding: 16px 15px 18px;
+  border-radius: 14px;
+  background: var(--ground);
+}
+
+.az-ov-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.az-ov-emb {
+  width: 28px;
+  height: 28px;
+  color: var(--oc);
+  flex: 0 0 28px;
+}
+
+.az-ov-emb svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* ---------- PROGRAM: HERO ALĂTURAT CU GOOGLE CALENDAR + CRONOLOGIE AERISITĂ ---------- */
+.az-prog-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.az-prog-top .hero {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.az-prog-bridge {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--line));
+  font-size: 13px;
+  color: var(--ink-2);
+  max-width: 58ch;
+}
+
+#azProgSyncHost .az-sync-card {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Cronologia lărgită: blocuri scurte de 10-15 min pe 100% lățime, zero trunchiere */
+.az-tl-scroll.az-tl-expanded {
+  max-height: none;
+  overflow-y: visible;
+}
+
+.az-ev.compact-chip {
+  padding: 2px 8px;
+}
+
+.az-ev.compact-chip .az-ev-row {
+  align-items: center;
+  min-height: 22px;
+}
+
+.az-ev.compact-chip .az-ev-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.az-ev.compact-chip .az-ev-title {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.az-ev.compact-chip .az-ev-time {
+  margin-top: 0;
+  font-size: 10.5px;
+  flex: 0 0 auto;
+}
+
+.az-tl-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.az-tl-exp-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--ground);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.az-tl-exp-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- SOMN: CUPRINS RAPID PE 2 GRUPURI ---------- */
+.az-somn-toc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+
+.az-toc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.az-toc-lab {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.az-toc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.az-toc-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.az-toc-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+
+/* ---------- PWA BAR: ZERO COLIZIUNE PLUTITOARE! ---------- */
+#az-pwa-bar {
+  display: none !important;
+}
+
+.az-foot-install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--line));
+}
+
+.az-foot-install b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.az-foot-install span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ---------- MOBIL (< 1024px): BARĂ CURATĂ SUS + BOTTOM NAV + SERTAR GRUPAT ---------- */
+.az-mobnav {
+  display: none;
+}
+
+.az-drawer-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(13, 11, 22, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.az-drawer-bg[hidden] {
+  display: none;
+}
+
+.az-drawer {
+  width: 100%;
+  max-width: 540px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  border: 1px solid var(--line);
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.28);
+}
+
+.az-dr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.az-dr-head b {
+  display: block;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.az-dr-head span {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.az-dr-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+}
+
+.az-dr-glabel {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 14px 0 8px;
+}
+
+.az-dr-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.az-dr-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  text-align: left;
+  width: 100%;
+}
+
+.az-dr-item.active {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+}
+
+.az-dr-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex: 0 0 34px;
+}
+
+.az-dr-ico svg {
+  width: 17px;
+  height: 17px;
+}
+
+.az-dr-item b {
+  display: block;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.az-dr-item small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.az-dr-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.az-dr-foot .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+@media (max-width: 1160px) {
+  .az-work-grid {
+    grid-template-columns: 1fr;
+  }
+  .az-today-aside {
+    position: static;
+  }
+  .az-prog-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 72px;
+  }
+  body .wrap {
+    padding: 0 18px;
+  }
+  body .topbar .topbar-in {
+    height: 58px;
+    flex-wrap: nowrap;
+    padding: 0;
+  }
+  body .topbar .tabs,
+  body .topbar .streak,
+  body .topbar .lang,
+  body .topbar #themeBtn,
+  body .topbar .az-layout-btn {
+    display: none;
+  }
+  body .topbar .tools-right {
+    margin-left: auto;
+    border-left: none;
+    padding-left: 0;
+    gap: 8px;
+  }
+  .az-mob-menu-btn {
+    display: grid;
+    place-items: center;
+  }
+  .az-hero-band {
+    padding: 20px 18px;
+    border-radius: 16px;
+  }
+  .az-hero-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .az-dial-svg {
+    max-width: 210px;
+  }
+  /* Pe mobil: 5 carduri orizontale lizibile integral (scroll snap lin, zero Tr.../D...) */
+  .az-wstrip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .az-wstrip::-webkit-scrollbar {
+    display: none;
+  }
+  .az-wcard {
+    flex: 0 0 162px;
+    scroll-snap-align: start;
+  }
+  .az-overview-band {
+    padding: 24px 16px;
+    margin-top: 40px;
+  }
+  .az-somn-toc {
+    grid-template-columns: 1fr;
+  }
+  /* Bară fixă jos pe mobil */
+  .az-mobnav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: color-mix(in oklab, var(--surface) 96%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .az-mb-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .az-mb-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+  .az-mb-btn.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  body .up {
+    bottom: 78px;
+    right: 14px;
+  }
+  body .toast {
+    bottom: 78px;
+  }
+}
+
+@media (max-width: 620px) {
+  body .wrap {
+    padding: 0 14px;
+  }
+  body .hero h1 {
+    font-size: 29px;
+  }
+  body .block-head {
+    padding: 18px 16px;
+  }
+  body .step {
+    padding: 15px 14px;
+  }
+}

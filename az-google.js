@@ -1499,6 +1499,8 @@
   function refreshAllUI() {
     var topSlot = document.getElementById("azTopAuth");
     if (topSlot) renderTopButton(topSlot);
+    var sideSlot = document.getElementById("azSideAuth");
+    if (sideSlot) renderTopButton(sideSlot);
     if (lastSyncBarArgs && lastSyncBarArgs.container && document.body.contains(lastSyncBarArgs.container)) {
       renderSyncBar(lastSyncBarArgs.container, lastSyncBarArgs.args);
     }

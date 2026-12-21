@@ -719,6 +719,7 @@ kbd{
 .noscript{max-width:var(--maxw);margin:0 auto;padding:14px 22px;font-size:13.5px;color:var(--ink-2);
   background:var(--surface-2);border-bottom:1px solid var(--line)}
 </style>
+<link rel="stylesheet" href="/az-layout.css">
 
 <div class="readbar"><i id="readFill" style="width: 0%;"></i></div>
 
@@ -740,52 +741,81 @@ kbd{
 
 <main class="wrap">
   <section id="view-rutina">
-    <div class="hero">
-      <p class="eyebrow" data-t="heroEyebrow">Protocol circadian · lucru cu subconștientul</p>
-      <h1 data-t="heroTitle">Ziua se construiește în cinci ferestre. Restul e execuție.</h1>
-      <p class="sub" data-t="heroSub">Creierul nu e disponibil la fel tot timpul. Are momente în care se lasă scris — la trezire și la adormire — și momente în care doar execută. Rutina de mai jos așază fiecare practică exact în fereastra în care fiziologia lucrează pentru tine, nu împotriva ta.</p>
-      <div class="arc">
-        <div class="arc-bar" id="arcBar"><div class="arc-track"><button class="seg" data-b="trezire" style="flex: 0 0 12.5%; --sc: var(--c-trezire);" aria-current="false"><span class="sn">Trezire</span><span class="st">05:30</span></button><button class="seg" data-b="dimineata" style="flex: 0 0 8.33333%; --sc: var(--c-dimineata);" aria-current="false"><span class="sn">Dimineața</span><span class="st">07:00</span></button><button class="seg" data-b="zi" style="flex: 0 0 33.3333%; --sc: var(--c-zi);" aria-current="false"><span class="sn">Ziua</span><span class="st">09:00</span></button><button class="seg" data-b="seara" style="flex: 0 0 14.5833%; --sc: var(--c-seara);" aria-current="true"><span class="sn">Seara</span><span class="st">18:00</span></button><button class="seg" data-b="noapte" style="flex: 0 0 31.25%; --sc: var(--c-noapte);" aria-current="false"><span class="sn">Noaptea</span><span class="st">21:30</span></button></div><div class="now-line" data-label="acum" style="left: 56.8056%;"></div></div>
+    <div class="az-hero-band">
+      <div class="az-hero-split">
+        <div class="hero" style="margin-bottom:0">
+          <p class="eyebrow" data-t="heroEyebrow">Protocol circadian · lucru cu subconștientul</p>
+          <h1 data-t="heroTitle">Ziua se construiește în cinci ferestre. Restul e execuție.</h1>
+          <p class="sub" data-t="heroSub">Creierul nu e disponibil la fel tot timpul. Are momente în care se lasă scris — la trezire și la adormire — și momente în care doar execută. Rutina de mai jos așază fiecare practică exact în fereastra în care fiziologia lucrează pentru tine, nu împotriva ta.</p>
+          <div class="az-hero-actions">
+            <button type="button" class="btn primary" id="azJumpNowBtn" data-t="jumpNowBtn">Vezi pașii ferestrei de acum ↓</button>
+            <button type="button" class="btn" id="azHeroProgBtn" data-t="ctaProgBtn">Personalizează programul</button>
+          </div>
+        </div>
+        <div id="azSolarDial"></div>
+      </div>
+      <div class="az-wstrip-wrap">
+        <div class="az-wstrip" id="azWindowStrip"></div>
+        <div class="arc-bar" id="arcBar"></div>
         <p class="arc-note" id="arcNote">Acum e 18:38 — ești în blocul Seara (închiderea buclelor). Bara acoperă ziua de la 05:00 la 05:00.</p>
       </div>
     </div>
-    <div class="reper" id="reperCard"><div><p class="sk">Reperul zilei · Asteya</p><h3>A nu lua ce nu ți se cuvine</h3><p class="task">Măsoară azi o singură dată cât ai stat pe telefon. Nu schimba nimic, nu-ți propune nimic — doar află cifra exactă.</p><div class="acts"><button class="btn primary">Am practicat azi</button><button class="btn ghost">Vezi reperul întreg</button></div></div><div class="reper-side"><span class="cnt">încă nepracticat</span><span class="cnt">II.30</span></div></div>
-    <div class="az-cta-strip" id="azCtaStrip">
-      <div class="az-cta-txt">
-        <b data-t="ctaProgTitle">Programul tău zilnic &amp; Google Calendar</b>
-        <span data-t="ctaProgSub">Personalizează orele cu mouse-ul și bifele, adaugă sau elimină activități și leagă totul automat la Google Calendar.</span>
+
+    <div class="az-work-grid">
+      <div class="routine">
+        <aside class="rail" id="rail"></aside>
+        <div id="azBlockCol">
+          <div class="block-head" id="blockHead"><p class="eyebrow">18:00 – 21:30 · închiderea buclelor</p><h2>Seara</h2><p class="tag">Ce rămâne deschis la ora zece rulează în fundal toată noaptea.</p></div>
+          <div class="steps" id="steps"></div>
+        </div>
       </div>
-      <div class="az-cta-acts">
-        <button type="button" class="btn primary" id="azOpenProgBtn" data-t="ctaProgBtn">Personalizează programul</button>
-        <button type="button" class="btn" id="azQuickGoogleBtn" data-t="ctaCalBtn">Google Calendar</button>
-      </div>
+      <aside class="az-today-aside" id="azTodayAside">
+        <div class="az-today-aside-head">
+          <h3 data-t="todayAsideTitle">Azi, pe lângă pași</h3>
+          <span class="eyebrow" data-t="todayAsideSub">Progres · Reper · Google Calendar</span>
+        </div>
+        <div class="az-prog-card" id="azTodayProgress"></div>
+        <div class="reper" id="reperCard"><div><p class="sk">Reperul zilei · Asteya</p><h3>A nu lua ce nu ți se cuvine</h3><p class="task">Măsoară azi o singură dată cât ai stat pe telefon. Nu schimba nimic, nu-ți propune nimic — doar află cifra exactă.</p><div class="acts"><button class="btn primary">Am practicat azi</button><button class="btn ghost">Vezi reperul întreg</button></div></div><div class="reper-side"><span class="cnt">încă nepracticat</span><span class="cnt">II.30</span></div></div>
+        <div class="az-cta-strip" id="azCtaStrip">
+          <div class="az-cta-txt">
+            <b data-t="ctaProgTitle">Programul tău zilnic &amp; Google Calendar</b>
+            <span data-t="ctaProgSub">Personalizează orele cu mouse-ul și bifele, adaugă sau elimină activități și leagă totul automat la Google Calendar.</span>
+          </div>
+          <div class="az-cta-acts">
+            <button type="button" class="btn primary" id="azOpenProgBtn" data-t="ctaProgBtn">Personalizează programul</button>
+            <button type="button" class="btn" id="azQuickGoogleBtn" data-t="ctaCalBtn">Google Calendar</button>
+          </div>
+        </div>
+      </aside>
     </div>
-    <div class="switch-row">
-      <button class="switch" id="tradSwitch" aria-pressed="false"></button>
-      <div class="switch-txt"><b data-t="tradLayer">Stratul tradițional</b><span data-t="tradHint">Zece practici din yoga, ayurveda și taoism, așezate peste rutină</span></div>
+
+    <div class="az-overview-band">
+      <span class="az-chapter-kicker" data-t="ovKicker">02 · Toată ziua dintr-o privire</span>
+      <div class="sec-title"><h2 data-t="ovTitle">Rutina completă, dintr-o privire</h2><span class="line"></span></div>
+      <p class="arc-note" style="margin:0 0 18px" data-t="ovNote">Toți cei 26 de pași ai zilei, în ordine. Apasă pe un bloc ca să-l deschizi cu mecanismele lui.</p>
+      <div class="ov-grid" id="overview"></div>
     </div>
-    <div class="routine">
-      <aside class="rail" id="rail"><button class="rail-item" aria-current="false" style="--rc: var(--c-trezire);"><span class="rail-idx">1</span><div><div class="rail-name">Trezire</div><div class="rail-time">05:30 – 08:00 · 0/6</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="false" style="--rc: var(--c-dimineata);"><span class="rail-idx">2</span><div><div class="rail-name">Dimineața</div><div class="rail-time">07:00 – 09:30 · 0/5</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="false" style="--rc: var(--c-zi);"><span class="rail-idx">3</span><div><div class="rail-name">Ziua</div><div class="rail-time">09:00 – 18:00 · 0/6</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="true" style="--rc: var(--c-seara);"><span class="rail-idx">4</span><div><div class="rail-name">Seara</div><div class="rail-time">18:00 – 21:30 · 0/4</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="false" style="--rc: var(--c-noapte);"><span class="rail-idx">5</span><div><div class="rail-name">Noaptea</div><div class="rail-time">21:30 – 23:00 · 0/5</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button></aside>
-      <div>
-        <div class="block-head" id="blockHead"><p class="eyebrow">18:00 – 21:30 · închiderea buclelor</p><h2>Seara</h2><p class="tag">Ce rămâne deschis la ora zece rulează în fundal toată noaptea.</p></div>
-        <div class="steps" id="steps"><div class="step"><button class="check" aria-pressed="false" aria-label="Coboară lumina după apus"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Coboară lumina după apus</span><span class="dur">—</span></div><p class="step-body">Lămpi joase și calde, plafoniera stinsă, ecranele pe cel mai mic nivel.</p><div class="mech"><b>Mecanism</b><span>Aceleași celule retiniene care dimineața te trezesc sunt seara mult mai sensibile. O cantitate mică de lumină albastră la ora zece întârzie melatonina mult mai eficient decât aceeași cantitate la prânz.</span></div></div></div><div class="step"><button class="check" aria-pressed="false" aria-label="Descărcarea: scrie tot ce a rămas neterminat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Descărcarea: scrie tot ce a rămas neterminat</span><span class="dur">5 min</span></div><p class="step-body">Fiecare item cu primul pas concret lângă el.</p><div class="mech"><b>Mecanism</b><span>Efectul Zeigarnik: sarcinile neîncheiate rămân active în memoria de lucru și se reactivează exact când te întinzi în pat. Nu finalizarea le închide, ci planul concret scris în afara capului.</span></div><div class="step-actions"><button class="btn">Deschide jurnalul</button><button class="chip-y" title="A nu acumula">Aparigraha</button></div></div></div><div class="step"><button class="check" aria-pressed="false" aria-label="Revizuire: trei lucruri care au mers bine, o lecție"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Revizuire: trei lucruri care au mers bine, o lecție</span><span class="dur">5 min</span></div><p class="step-body">Fără judecată și fără justificări. Doar constatare.</p><div class="mech"><b>Mecanism</b><span>Creierul are o părtinire de negativitate: evenimentele neplăcute se codifică mai puternic. Revizuirea explicită a reușitelor reechilibrează materialul pe care somnul urmează să-l consolideze în noaptea care vine.</span></div><div class="step-actions"><button class="btn">Deschide jurnalul</button><button class="chip-y" title="Non-vătămare">Ahimsa</button></div></div></div><div class="step"><button class="check" aria-pressed="false" aria-label="Cina cu trei ore înainte de culcare; fără alcool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Cina cu trei ore înainte de culcare; fără alcool</span><span class="dur">—</span></div><p class="step-body">Dacă totuși bei, cu cel puțin patru ore înainte de somn.</p><div class="mech"><b>Mecanism</b><span>Digestia ridică temperatura centrală, iar adormirea cere scăderea ei cu aproximativ un grad. Alcoolul sedează, dar suprimă tocmai somnul REM, în care se face procesarea emoțională a zilei.</span></div></div></div></div>
-      </div>
-    </div>
-    <div class="sec-title"><h2 data-t="ovTitle">Rutina completă, dintr-o privire</h2><span class="line"></span></div>
-    <p class="arc-note" style="margin:0 0 16px" data-t="ovNote">Toți cei 26 de pași ai zilei, în ordine. Apasă pe un bloc ca să-l deschizi cu mecanismele lui.</p>
-    <div class="ov-grid" id="overview"><button class="ov-card" style="--oc: var(--c-trezire);"><h3>Trezire</h3><div class="ovt">05:30 – 08:00 · primele 10 minute</div><ol><li>Rămâi 60 de secunde cu ochii închiși. Fără telefon.</li><li>400–500 ml de apă, cu un vârf de sare și puțină lămâie</li><li>Lumină naturală direct în ochi: 5–10 minute afară</li><li>Mișcă-te două–trei minute</li><li>Amână cofeina 90–120 de minute</li><li>Telefonul rămâne închis până termini blocul de dimineață</li></ol></button><button class="ov-card" style="--oc: var(--c-dimineata);"><h3>Dimineața</h3><div class="ovt">07:00 – 09:30 · 30–45 de minute</div><ol><li>Respirație de coerență, 5 minute</li><li>Protocolul de vizualizare, 10 minute</li><li>Scrie de mână: intenția, trei recunoștințe, o singură sarcină importantă</li><li>Citește-ți declarațiile cu voce tare, o dată</li><li>Definește prima acțiune fizică a zilei</li></ol></button><button class="ov-card" style="--oc: var(--c-zi);"><h3>Ziua</h3><div class="ovt">09:00 – 18:00 · blocuri de execuție</div><ol><li>Primul bloc de 90 de minute merge la sarcina cea mai grea</li><li>Pauză reală de 15 minute între blocuri</li><li>Micro-reset la tensiune: suspinul fiziologic</li><li>Odihnă profundă fără somn (NSDR), 10–20 de minute</li><li>Mișcare: 30–45 de minute, măcar intensitate moderată</li><li>Dovada zilei</li></ol></button><button class="ov-card" style="--oc: var(--c-seara);"><h3>Seara</h3><div class="ovt">18:00 – 21:30 · închiderea buclelor</div><ol><li>Coboară lumina după apus</li><li>Descărcarea: scrie tot ce a rămas neterminat</li><li>Revizuire: trei lucruri care au mers bine, o lecție</li><li>Cina cu trei ore înainte de culcare; fără alcool</li></ol></button><button class="ov-card" style="--oc: var(--c-noapte);"><h3>Noaptea</h3><div class="ovt">21:30 – 23:00 · ultimele 20 de minute</div><ol><li>Fără ecrane 45–60 de minute. Cameră la 18–19 °C, întuneric complet</li><li>Relaxare progresivă, de la degetele picioarelor spre creștet</li><li>Repetă aceeași scenă de vizualizare, 5 minute</li><li>Pune o întrebare deschisă pentru noapte și las-o fără răspuns</li><li>Ultimul gând: recunoștință la timpul trecut</li></ol></button></div>
   </section>
 
   <section id="view-program" hidden="">
-    <div class="hero" style="margin-bottom:22px">
-      <p class="eyebrow" data-t="progEyebrow">Editor vizual · sincronizare automată Google Calendar</p>
-      <h1 style="font-size:clamp(26px,3.8vw,36px)" data-t="progTitle">Personalizează programul zilnic și sincronizează cu Google Calendar</h1>
-      <p class="sub" data-t="progLead">Bifează activitățile care ți se potrivesc, mută orele de început și sfârșit direct cu mouse-ul, elimină ce nu folosești sau adaugă activități proprii. Programul se reflectă imediat în aplicație și se poate sincroniza automat într-un calendar Google separat.</p>
+    <div class="az-prog-top">
+      <div class="hero">
+        <p class="eyebrow" data-t="progEyebrow">Editor vizual · sincronizare automată Google Calendar</p>
+        <h1 data-t="progTitle">Personalizează programul zilnic și sincronizează cu Google Calendar</h1>
+        <p class="sub" data-t="progLead">Bifează activitățile care ți se potrivesc, mută orele de început și sfârșit direct cu mouse-ul, elimină ce nu folosești sau adaugă activități proprii. Programul se reflectă imediat în aplicație și se poate sincroniza automat într-un calendar Google separat.</p>
+        <div class="az-prog-bridge" data-t="progBridge">Cele 17 blocuri orare grupează practic cei 26 de pași din Rutină în alarme clare pentru calendar.</div>
+      </div>
+      <div id="azProgSyncHost"></div>
     </div>
     <div id="azEditorRoot"></div>
   </section>
 
   <section id="view-instrumente" hidden="">
+    <div class="hero" style="margin-bottom:26px">
+      <p class="eyebrow" data-t="instEyebrow">Practici ghidate · dimineața și seara</p>
+      <h1 data-t="instTitle">Instrumentele zilnice, gata de pornit dintr-un clic</h1>
+      <p class="sub" data-t="instLead">Sesiunea completă de dimineață, protocolul de vizualizare în 6 pași, 8 ritmuri de respirație dirijată și declarațiile tale personale — toate într-un singur loc.</p>
+    </div>
     <div class="session" id="session"><p class="eyebrow">Sesiunea de dimineață</p><h3 class="" style="font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 17px; margin-top: 8px; line-height: 1.35; color: var(--ink-2);">Cele trei practici ale dimineții, legate într-o singură secvență de șaptesprezece minute. Pornești o dată; trece singură de la una la alta.</h3><div class="ses-steps"><div class="ses-step"><b>Respirație</b><span>5:00</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div><div class="ses-step"><b>Vizualizare</b><span>10:00</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div><div class="ses-step"><b>Jurnal</b><span>—</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div></div><div class="viz-bar"><button class="btn primary">Pornește sesiunea</button></div></div>
     <div class="sec-title" style="margin-top:0"><h2 data-t="vizTitleSec">Protocolul de vizualizare</h2><span class="line"></span></div>
     <div class="card">
@@ -845,6 +875,11 @@ kbd{
   </section>
 
   <section id="view-jurnal" hidden="">
+    <div class="hero" style="margin-bottom:24px">
+      <p class="eyebrow" data-t="jrnEyebrow">Scriere zilnică · dimineața și seara</p>
+      <h1 data-t="jrnTitle">Jurnalul care închide ziua și pregătește mâine</h1>
+      <p class="sub" data-t="jrnLead">Dimineața fixezi intenția, recunoștințele și singura sarcină decisivă; seara descarci ce a rămas deschis și extragi o singură lecție. Totul se salvează automat pe zi.</p>
+    </div>
     <div class="datebar">
       <button class="nav-btn" id="dPrev" aria-label="Ziua anterioară">←</button>
       <span class="d mono" id="dLabel"></span>
@@ -855,6 +890,11 @@ kbd{
   </section>
 
   <section id="view-progres" hidden="">
+    <div class="hero" style="margin-bottom:24px">
+      <p class="eyebrow" data-t="prgEyebrow">Ritmul tău real · ultimele 28 de zile</p>
+      <h1 data-t="prgTitle">Progresul zilnic și copia de siguranță</h1>
+      <p class="sub" data-t="prgLead">O zi intră în serie când bifezi cel puțin 40% din pași — consecvența bate perfecțiunea. Poți sincroniza automat cu Google Drive sau copia manual datele de mai jos.</p>
+    </div>
     <div class="stat-row" id="statRow"></div>
     <div class="card">
       <div class="sec-title" style="margin-top:0"><h2 data-t="heatTitle">Ultimele 28 de zile</h2><span class="line"></span></div>
@@ -880,13 +920,14 @@ kbd{
   </section>
 
   <section id="view-somn" hidden="">
-    <div class="hero" style="margin-bottom:24px">
+    <div class="hero" style="margin-bottom:20px">
       <p class="eyebrow" data-t="slEyebrow">Igiena somnului · cronobiologie aplicată</p>
-      <h1 style="font-size:clamp(26px,3.6vw,35px)" data-t="slTitle">Somnul nu e pauza dintre zile. E jumătatea în care se scrie.</h1>
+      <h1 data-t="slTitle">Somnul nu e pauza dintre zile. E jumătatea în care se scrie.</h1>
       <p class="sub" data-t="slLead">Tot ce face rutina peste zi — lumina de dimineață, blocul de focalizare, vizualizarea de seară — se decontează noaptea. Secțiunea asta e partea operațională: cum îți calculezi ora de culcare, ce se pierde exact când tai din noapte, unde stă problema în obiceiurile tale și ce faci la trei dimineața, când ești treaz și nu ar trebui.</p>
     </div>
+    <div class="az-somn-toc" id="azSomnToc"></div>
 
-    <div class="sec-title" style="margin-top:0"><h2 data-t="slCalcTitle">Calculatorul orei de culcare</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-calc" style="margin-top:0"><h2 data-t="slCalcTitle">Calculatorul orei de culcare</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slCalcNote">Somnul vine în cicluri de aproximativ 90 de minute. Trezirea la finalul unui ciclu e mult mai ușoară decât în mijlocul lui, chiar dacă ai dormit ceva mai puțin.</p>
     <div class="card">
       <div class="calc">
@@ -898,7 +939,7 @@ kbd{
       <p class="arc-note" style="margin-top:16px" data-t="slCalcFoot">Ciclurile durează între 80 și 110 minute și variază de la o noapte la alta, așa că orele sunt aproximări, nu ținte fixe. Regula care contează mai mult decât toate: aceeași oră de trezire în fiecare zi, inclusiv sâmbăta.</p>
     </div>
 
-    <div class="sec-title"><h2 data-t="slNightTitle">Harta unei nopți</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-night"><h2 data-t="slNightTitle">Harta unei nopți</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slNightNote">Somnul profund se adună în prima jumătate a nopții, iar REM în a doua. De asta cele două feluri de a scurta noaptea nu costă același lucru — schimbă scenariul și vezi ce se pierde.</p>
     <div class="card">
       <div class="scen" id="slScen"><button class="chip" aria-pressed="true">Noapte întreagă</button><button class="chip" aria-pressed="false">Culcat cu 90 min mai târziu</button><button class="chip" aria-pressed="false">Trezit cu 90 min mai devreme</button></div>
@@ -907,14 +948,14 @@ kbd{
       <div class="loss" id="slLoss">Cinci cicluri complete: aproximativ 90 de minute de somn profund concentrate în prima jumătate și aproape două ore de REM în a doua. Asta e noaptea care consolidează tot ce ai făcut peste zi.<br><br><b>23:15 → 07:00</b> · 7 h 32 min · profund 85 min · REM 116 min</div>
     </div>
 
-    <div class="sec-title"><h2 data-t="slProcTitle">Cele două procese care decid când adormi</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-proc"><h2 data-t="slProcTitle">Cele două procese care decid când adormi</h2><span class="line"></span></div>
     <div class="card">
       <div class="chart" id="slProc"><svg viewBox="0 0 860 250" role="img"><line x1="44" x2="844" y1="18" y2="18" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="68" y2="68" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="118" y2="118" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="168" y2="168" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="218" y2="218" stroke="var(--line)" stroke-width="1"></line><rect x="728.4444444444445" y="18" width="115.55555555555554" height="200" fill="var(--accent)" fill-opacity="0.07"></rect><text x="786.2222222222222" y="209" text-anchor="middle" fill="var(--ink-3)" font-size="9.5" font-family="JetBrains Mono, monospace">fereastra de adormire</text><path d="M44 218C51.407407407407405 213.4239838119674,73.62962962962963 199.12472633511166,88.44444444444444 190.54390287180425C103.25925925925925 181.96307940849687,118.07407407407408 174.02476697065998,132.88888888888889 166.51505922015565C147.70370370370372 159.00535146965132,162.5185185185185 152.0579522258297,177.33333333333331 145.48565636877828C192.14814814814815 138.91336051172686,206.96296296296296 132.83318205679507,221.77777777777777 127.08128407784714C236.59259259259258 121.32938609889923,251.40740740740745 116.00817614012311,266.22222222222223 110.97426849509085C281.037037037037 105.94036085005858,295.85185185185185 101.28337986911211,310.66666666666663 96.87783820765357C325.48148148148147 92.47229654619501,340.2962962962963 88.3966310443802,355.11111111111114 84.54101852633954C369.9259259259259 80.68540600829888,384.74074074074076 77.1184923037668,399.55555555555554 73.74416309940963C414.37037037037044 70.36983389505247,429.18518518518516 67.24816618951729,444 64.29504330019648C458.8148148148149 61.34192041087567,473.62962962962956 58.609920124073284,488.44444444444446 56.02542576348469C503.25925925925924 53.4409314028961,518.074074074074 51.04995764426897,532.8888888888889 48.78807713666487C547.7037037037037 46.52619662906076,562.5185185185185 44.43368018897846,577.3333333333333 42.45414271786004C592.1481481481482 40.47460524674162,606.9629629629629 38.643290688722885,621.7777777777777 36.910852309954294C636.5925925925926 35.1784139311857,651.4074074074074 33.57569629123273,666.2222222222223 32.05951244524843C681.0370370370371 30.54332859926413,695.8518518518518 29.140672882817825,710.6666666666667 27.81374923404846C725.4814814814815 26.486825585279092,740.2962962962963 25.259258726442255,755.1111111111111 24.097970552632177C769.9259259259259 22.9366823788221,784.7407407407409 21.86234861662669,799.5555555555555 20.84602019118799C814.3703703703703 19.82969176574929,836.5925925925926 18.474336698531317,844 18" fill="none" stroke="var(--sl-s)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M44 154C58.81481481481481 145.33333333333331,103.25925925925927 116,132.88888888888889 102.00000000000001C162.5185185185185 88,192.14814814814815 74.66666666666666,221.77777777777777 70C251.40740740740745 65.33333333333334,284.74074074074076 69,310.66666666666663 74C336.59259259259255 79,355.11111111111114 98.33333333333333,377.33333333333337 100C399.55555555555554 101.66666666666667,418.074074074074 91,444 84C469.925925925926 77,499.55555555555554 65.66666666666666,532.8888888888889 58C566.2222222222223 50.33333333333334,614.3703703703704 37.33333333333334,644 38C673.6296296296296 38.66666666666666,692.1481481481482 50.66666666666666,710.6666666666667 62C729.1851851851851 73.33333333333334,740.2962962962963 93.33333333333331,755.1111111111111 105.99999999999999C769.9259259259259 118.66666666666667,784.7407407407409 128.66666666666669,799.5555555555555 138C814.3703703703703 147.33333333333331,836.5925925925926 158,844 162" fill="none" stroke="var(--sl-c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><line x1="44" x2="44" y1="18" y2="218" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4"></line><text x="44" y="240" text-anchor="start" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">07:00 · trezire</text><line x1="266.22222222222223" x2="266.22222222222223" y1="18" y2="218" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4"></line><text x="266.22222222222223" y="240" text-anchor="middle" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">12:00 · prânz</text><line x1="755.1111111111111" x2="755.1111111111111" y1="18" y2="218" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4"></line><text x="755.1111111111111" y="240" text-anchor="middle" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">23:00 · culcare</text><text x="377.33333333333337" y="118" text-anchor="middle" fill="var(--ink-3)" font-size="10">căderea de după-amiază</text><text x="559.5555555555555" y="102.00000000000001" fill="var(--sl-s)" font-size="11.5" font-weight="600">Presiune de somn</text><text x="461.7777777777778" y="34" text-anchor="middle" fill="var(--sl-c)" font-size="11.5" font-weight="600">Semnal de vigilență</text></svg></div>
       <div class="legend" id="slProcLeg"><span><i style="background:var(--sl-s)"></i>Presiune de somn</span><span><i style="background:var(--sl-c)"></i>Semnal de vigilență</span></div>
       <p class="arc-note" style="margin-top:14px" data-th="slProcNote"><b>Presiunea de somn</b> se acumulează din momentul trezirii, sub forma adenozinei: cu cât stai treaz mai mult, cu atât urcă. <b>Semnalul circadian de vigilență</b> e o undă independentă, condusă de lumină. Adormi ușor doar când presiunea e mare <i>și</i> semnalul de trezire a coborât — de aici cele două greșeli clasice: somnul de după-amiază, care descarcă presiunea, și lumina de seară, care ține semnalul sus. Vârful de seară al undei, în jur de 20–21, explică de ce ai energie exact înainte de culcare; nu e un semn că nu ai nevoie de somn.</p>
     </div>
 
-    <div class="sec-title"><h2 data-t="slAuditTitle">Auditul de igienă a somnului</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-audit"><h2 data-t="slAuditTitle">Auditul de igienă a somnului</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slAuditNote">Șaisprezece factori, ordonați după cât de mult cântăresc. Răspunde onest — scorul e util doar dacă e real. La final primești cele trei lucruri de schimbat întâi.</p>
     <div class="card">
       <div class="score">
@@ -928,10 +969,10 @@ kbd{
       <div class="prio" id="slPrio"></div>
     </div>
 
-    <div class="sec-title"><h2 data-t="slChronoTitle">Cronotipul tău</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-chrono"><h2 data-t="slChronoTitle">Cronotipul tău</h2><span class="line"></span></div>
     <div class="card" id="slChrono"><p>Cronotipul e în bună parte genetic și se schimbă cu vârsta. Nu e o preferință și nu se corectează prin voință — se acomodează. Testul de mai jos e orientativ, nu clinic.</p><button class="btn primary" style="margin-top: 16px;">Începe testul (6 întrebări)</button></div>
 
-    <div class="sec-title"><h2 data-t="slDiaryTitle">Jurnalul de somn</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-diary"><h2 data-t="slDiaryTitle">Jurnalul de somn</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slDiaryNote">Completează-l dimineața, din memorie și aproximativ — precizia la minut nu contează, tiparul pe două săptămâni contează. E și instrumentul pe care ți-l va cere orice medic specializat în somn.</p>
     <div class="card">
       <div class="calc" id="slDiaryForm"><div><label for="sl-b">M-am culcat la</label><input id="sl-b" type="time"></div><div><label for="sl-w">M-am trezit la</label><input id="sl-w" type="time"></div><div><label for="sl-lat">Minute până am adormit</label><input id="sl-lat" type="number" min="0" max="180" step="5"></div><div><label for="sl-wk">Treziri peste noapte</label><input id="sl-wk" type="number" min="0" max="10"></div><div><label>Cum m-am simțit la trezire</label><div class="qstars"><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button><button aria-pressed="false">5</button></div></div></div>
@@ -940,17 +981,17 @@ kbd{
       <p class="arc-note" style="margin-top:12px" data-t="slEffNote">Eficiența somnului e timpul dormit împărțit la timpul petrecut în pat. Constant sub 85%, împreună cu somnolență în timpul zilei, e semnalul clasic care merită discutat cu un medic. Peste 90% e normal.</p>
     </div>
 
-    <div class="sec-title"><h2 data-t="slProtoTitle">Protocolul „sunt treaz și nu ar trebui”</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-proto"><h2 data-t="slProtoTitle">Protocolul „sunt treaz și nu ar trebui”</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slProtoNote">Regula centrală din terapia cognitiv-comportamentală pentru insomnie: patul trebuie să rămână asociat cu somnul, nu cu efortul de a adormi. Fiecare oră petrecută trează în pat slăbește asocierea.</p>
     <div class="card"><div class="seq" id="slProto"><div class="seq-item"><div class="seq-n">01</div><div><div class="seq-t">Nu te uita la ceas</div><div class="seq-d">Prima decizie a nopții. Informația nu îți folosește la nimic, iar calculul orelor rămase pornește imediat răspunsul de stres.</div></div></div><div class="seq-item"><div class="seq-n">02</div><div><div class="seq-t">Dacă au trecut vreo 20 de minute, ridică-te</div><div class="seq-d">Nu le măsura — estimează. Rămasul în pat treaz învață creierul că patul e locul unde te chinui să adormi.</div></div></div><div class="seq-item"><div class="seq-n">03</div><div><div class="seq-t">Du-te în altă cameră, cu lumină foarte slabă</div><div class="seq-d">O lampă mică, caldă, la nivelul genunchilor. Fără plafonieră și fără ecrane.</div></div></div><div class="seq-item"><div class="seq-n">04</div><div><div class="seq-t">Fă ceva plictisitor, pe hârtie</div><div class="seq-d">Citit lent, un lucru monoton, oricum nimic care să implice ecran, muncă sau decizii.</div></div></div><div class="seq-item"><div class="seq-n">05</div><div><div class="seq-t">Dacă gândurile se învârt, scrie-le</div><div class="seq-d">Zece rânduri sunt de ajuns. Ce e scris nu mai trebuie ținut minte, iar bucla se închide mai ușor decât dacă încerci să o oprești.</div></div></div><div class="seq-item"><div class="seq-n">06</div><div><div class="seq-t">Întoarce-te în pat abia când ți se face somn</div><div class="seq-d">Somn, nu oboseală. Diferența e că somnul îți închide ochii singur.</div></div></div><div class="seq-item"><div class="seq-n">07</div><div><div class="seq-t">Repetă de câte ori e nevoie</div><div class="seq-d">Chiar și de trei ori într-o noapte. Metoda funcționează prin repetare, în una–două săptămâni, nu din prima noapte.</div></div></div><div class="seq-item"><div class="seq-n">08</div><div><div class="seq-t">Trezește-te la aceeași oră, oricât ai dormit</div><div class="seq-d">Partea cea mai grea și cea mai importantă. Dacă recuperezi dimineața, muți problema în noaptea următoare și o întreții.</div></div></div></div></div>
 
-    <div class="sec-title"><h2 data-t="slMythTitle">Opt lucruri care se spun și nu stau în picioare</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-myths"><h2 data-t="slMythTitle">Opt lucruri care se spun și nu stau în picioare</h2><span class="line"></span></div>
     <div id="slMyths"><div class="rep"><button class="rep-head"><span class="rep-n">01</span><div><div class="rep-sk">„Recuperez în weekend.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Nu se recuperează integral. Somnul lung de sâmbătă reduce datoria de somn, dar nu repară complet deficitul de atenție și metabolic acumulat, iar decalajul de ore mută ceasul circadian cu una–două ore spre seară — de unde insomnia de duminică și dimineața grea de luni. Efectul are un nume: jetlag social.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">02</span><div><div class="rep-sk">„Alcoolul mă ajută să dorm.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Te ajută să adormi și te împiedică să dormi. E sedativ, nu inductor de somn: scurtează latența, apoi suprimă REM-ul în prima parte a nopții și produce microtreziri în a doua, când se metabolizează. Rezultatul e o noapte care pare completă și nu odihnește.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">03</span><div><div class="rep-sk">„Eu funcționez bine cu cinci ore.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Statistic, aproape sigur nu. Proporția de oameni cu varianta genetică a somnului scurt real e estimată sub 1%. Ce se întâmplă de fapt: performanța scade constant, dar percepția asupra propriei performanțe scade odată cu ea — te obișnuiești cu deficitul și îl iei drept starea ta normală.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">04</span><div><div class="rep-sk">„Melatonina e un somnifer.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Melatonina e un semnal de timp, nu un sedativ. Ea îi spune corpului că s-a întunecat; nu produce somn prin ea însăși. E utilă mai ales pentru deplasarea ceasului — jetlag, program de noapte, ceas întârziat — în doze mici, luate cu câteva ore înainte de culcare. Dozele mari luate la culcare fac, în general, mai puțin decât speră cei care le iau.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">05</span><div><div class="rep-sk">„Stau mai mult în pat, ca să prind mai mult somn.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Efectul e invers. Timpul lung petrecut în pat treaz scade eficiența somnului și slăbește asocierea dintre pat și somn. Paradoxal, în insomnie una dintre cele mai eficiente intervenții e restricționarea timpului în pat, sub supraveghere — nu extinderea lui.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">06</span><div><div class="rep-sk">„Adorm cu televizorul, deci mă ajută.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Adormi în ciuda lui. Ecranul aprins produce lumină și sunet variabil toată noaptea, ceea ce înseamnă microtreziri repetate și mai puțin somn profund. Dacă îți trebuie fundal sonor, alege ceva constant și fără imagine.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">07</span><div><div class="rep-sk">„Sforăitul e enervant, dar inofensiv.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Sforăitul simplu e frecvent. Sforăitul cu pauze de respirație observate de altcineva, cu senzație de sufocare sau cu somnolență severă în timpul zilei, e altceva: e semnul apneei de somn, care se diagnostichează și se tratează, și care netratată crește riscul cardiovascular.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">08</span><div><div class="rep-sk">„Visele nu contează, e doar zgomot.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Somnul REM, în care apar majoritatea viselor, e faza în care se face procesarea emoțională a zilei și se formează asocierile îndepărtate. Nu înseamnă că fiecare vis are un mesaj de descifrat, dar înseamnă că a tăia REM-ul — prin alcool sau prin trezire prea devreme — costă exact acolo unde se lucrează cu materialul subconștient.</p></div></div></div>
 
-    <div class="sec-title"><h2 data-t="slSuppTitle">Despre suplimente</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-supp"><h2 data-t="slSuppTitle">Despre suplimente</h2><span class="line"></span></div>
     <div class="card"><div class="mech" style="margin-top:0" id="slSupp"><b>Ce se poate spune onest</b><strong>Melatonina</strong> e un semnal de timp, nu un sedativ. Are dovezi rezonabile pentru deplasarea ceasului — jetlag, ture de noapte, ceas întârziat — în doze mici, de ordinul a 0,5–1 mg, luate cu câteva ore înainte de ora-țintă de culcare. În România se eliberează ca supliment; în alte țări e medicament cu prescripție, iar dozele din comerț sunt adesea mult peste ce s-a studiat.<br><br><strong>Magneziul</strong> are dovezi modeste și mai ales la persoanele cu deficit. Nu strică, dar nu înlocuiește nimic din lista de mai sus.<br><br><strong>Valeriana, passiflora, glicina</strong> — rezultate inconsistente în studii, efect probabil mic. Nu sunt periculoase, dar nici nu merită să înlocuiască o schimbare de program.<br><br><strong>Regula generală:</strong> niciun supliment nu compensează o oră de culcare haotică sau lumina de la ora 23. Ordinea corectă e comportament întâi, supliment eventual după. Orice supliment trece pe la medic dacă iei alt tratament, dacă ești însărcinată sau dacă ai o afecțiune cronică — inclusiv melatonina, care interacționează cu anticoagulantele și cu medicația pentru diabet.</div></div>
 
-    <div class="sec-title"><h2 data-t="slRedTitle">Când nu mai e igiena somnului</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-red"><h2 data-t="slRedTitle">Când nu mai e igiena somnului</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slRedNote">Semnalele de mai jos nu se rezolvă cu rutină și nu ar trebui ignorate. Fiecare are un tratament, iar unele dintre ele au consecințe serioase dacă rămân nediagnosticate.</p>
     <div class="card" id="slRed"><div class="redflag"><i></i><span>Sforăit puternic cu pauze de respirație observate de altcineva, senzație de sufocare la trezire, gură uscată și dureri de cap dimineața</span></div><div class="redflag"><i></i><span>Somnolență severă în timpul zilei, în ciuda unui timp de somn aparent suficient — mai ales dacă ațipești la volan</span></div><div class="redflag"><i></i><span>Insomnie de peste trei luni, în cele mai multe nopți ale săptămânii</span></div><div class="redflag"><i></i><span>Nevoia irezistibilă de a mișca picioarele seara, cu senzații neplăcute care se ameliorează la mișcare</span></div><div class="redflag"><i></i><span>Comportamente în somn: vorbit intens, mișcări ample, ridicat din pat, agresivitate în timpul viselor</span></div><div class="redflag"><i></i><span>Adormire bruscă și incontrolabilă în timpul zilei, sau slăbiciune musculară bruscă la emoții puternice</span></div><div class="redflag"><i></i><span>Somn prost însoțit de tristețe persistentă, pierderea interesului sau anxietate care nu cedează</span></div></div>
   </section>
@@ -1022,6 +1063,13 @@ kbd{
 
 <footer class="footer">
   <div class="wrap">
+    <div class="az-foot-install" id="azFootInstall">
+      <div>
+        <b data-t="footInstTitle">Instalează Arhitectura Zilei ca aplicație pe telefon sau calculator</b>
+        <span data-t="footInstSub">Se deschide instant de pe ecranul principal și funcționează inclusiv offline.</span>
+      </div>
+      <button type="button" class="btn primary" id="azFootInstBtn" data-t="footInstBtn">Instalează aplicația</button>
+    </div>
     <div class="foot-grid">
       <div class="foot-brand">
         <b>Arhitectura Zilei</b>
@@ -1059,6 +1107,7 @@ kbd{
 <script src="/az-config.js"></script>
 <script src="/az-schedule.js"></script>
 <script src="/az-google.js"></script>
+<script src="/az-visuals.js"></script>
 <script>
 /* =========================================================
    i18n: fiecare text e o pereche [română, engleză]
@@ -1148,7 +1197,28 @@ const UI = {
   reperCount0:["încă nepracticat","not practised yet"],
   reperCount1:["practicat o dată","practised once"],
   sesTitle:["Sesiunea de dimineață","The morning session"],
-  sesNote:["Cele trei practici ale dimineții, legate într-o singură secvență de șaptesprezece minute. Pornești o dată; trece singură de la una la alta.","The morning's three practices, chained into a single seventeen-minute sequence. You start it once; it moves from one to the next on its own."],
+  sesNote:["Cele trei practici ale dimineții, legate într-o singură secvență de cincisprezece minute + jurnal. Pornești o dată; trece singură de la una la alta.","The morning's three practices, chained into a single fifteen-minute sequence plus journal. You start it once; it moves from one to the next on its own."],
+  jumpNowBtn:["Vezi pașii ferestrei de acum ↓","Go to current window steps ↓"],
+  todayAsideTitle:["Azi, pe lângă pași","Today, alongside your steps"],
+  todayAsideSub:["Progres · Reper · Google Calendar","Progress · Foundation · Google Calendar"],
+  ovKicker:["02 · Toată ziua dintr-o privire","02 · The full day at a glance"],
+  progBridge:["Cele 17 blocuri orare grupează practic cei 26 de pași din Rutină în alarme clare pentru calendar.","These 17 time blocks group the 26 Routine steps into clear calendar reminders."],
+  instEyebrow:["Practici ghidate · dimineața și seara","Guided practices · morning and evening"],
+  instTitle:["Instrumentele zilnice, gata de pornit dintr-un clic","Daily tools, ready to launch in one click"],
+  instLead:["Sesiunea completă de dimineață, protocolul de vizualizare în 6 pași, 8 ritmuri de respirație dirijată și declarațiile tale personale — toate într-un singur loc.","The full morning session, the 6-step visualization protocol, 8 guided breathing patterns, and your personal declarations — all in one place."],
+  jrnEyebrow:["Scriere zilnică · dimineața și seara","Daily writing · morning and evening"],
+  jrnTitle:["Jurnalul care închide ziua și pregătește mâine","The journal that closes today and prepares tomorrow"],
+  jrnLead:["Dimineața fixezi intenția, recunoștințele și singura sarcină decisivă; seara descarci ce a rămas deschis și extragi o singură lecție. Totul se salvează automat pe zi.","In the morning you set your intention, gratitudes, and single key task; in the evening you dump open loops and extract one lesson. Everything saves automatically by date."],
+  prgEyebrow:["Ritmul tău real · ultimele 28 de zile","Your real rhythm · last 28 days"],
+  prgTitle:["Progresul zilnic și copia de siguranță","Daily progress and backup"],
+  prgLead:["O zi intră în serie când bifezi cel puțin 40% din pași — consecvența bate perfecțiunea. Poți sincroniza automat cu Google Drive sau copia manual datele de mai jos.","A day counts toward your streak once you check at least 40% of steps — consistency beats perfection. Sync automatically with Google Drive or copy your data manually below."],
+  footInstTitle:["Instalează Arhitectura Zilei ca aplicație pe telefon sau calculator","Install Arhitectura Zilei as an app on phone or desktop"],
+  footInstSub:["Se deschide instant de pe ecranul principal și funcționează inclusiv offline.","Launches straight from your home screen and works offline too."],
+  footInstBtn:["Instalează aplicația","Install app"],
+  yamaOpenRepere:["Deschide fișele complete și practica zilnică în Repere →","Open full cards and daily practice in Foundations →"],
+  mechCompactLab:["Mecanisme compacte","Compact mechanisms"],
+  mechShowBtn:["Vezi mecanismul ▾","Show mechanism ▾"],
+  mechHideBtn:["Ascunde mecanismul ▴","Hide mechanism ▴"],
   sesStart:["Pornește sesiunea","Start the session"], sesStop:["Oprește","Stop"], sesPause:["Pauză","Pause"], sesResume:["Continuă","Resume"],
   ses1:["Respirație","Breathing"], ses2:["Vizualizare","Visualization"], ses3:["Jurnal","Journal"],
   sesDone:["Sesiune încheiată. Mai rămâne jurnalul.","Session complete. The journal is what remains."],
@@ -2013,7 +2083,10 @@ function fmt(s){ return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2
 const VIEWS=[["rutina","tabRutina"],["program","tabProgram"],["instrumente","tabInstrumente"],["jurnal","tabJurnal"],["progres","tabProgres"],["somn","tabSomn"],["repere","tabRepere"],["traditii","tabTraditii"],["stiinta","tabStiinta"]];
 let view="rutina";
 let azEditor=null;
+let azShell=null;
+let mechCompact=false;
 function buildTabs(){
+  if(azShell){ azShell.render(); return; }
   const n=$("#tabs"); n.innerHTML="";
   VIEWS.forEach(([id,key])=>{
     const b=el("button","tab",U(key));
@@ -2027,6 +2100,7 @@ function setView(v,keepScroll){
   view=v;
   VIEWS.forEach(([id])=>{ $("#view-"+id).hidden = id!==v; });
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected", x.dataset.v===v));
+  if(azShell) azShell.render();
   if(v==="progres"){ renderProgress(); renderBackup(); }
   if(v==="jurnal") renderJournal();
   if(v==="repere") renderRepere();
@@ -2049,6 +2123,30 @@ function blockNow(){
     if(x>=bh[0]&&x<bh[1]) return b.id;
   }
   return "noapte";
+}
+function syncVisualWidgets(w){
+  if(!window.AZVisuals) return;
+  AZVisuals.renderSolarDial($("#azSolarDial"),{
+    lang:LANG, blocks:BLOCKS, windows:w, hourNow:hourNow(),
+    nowBlockId:blockNow(), selectedId:current,
+    blockName:b=>t(b.name),
+    onSelect:bid=>{ selectBlock(bid); const bh=$("#blockHead"); if(bh) bh.scrollIntoView({behavior:"smooth",block:"start"}); }
+  });
+  AZVisuals.renderWindowStrip($("#azWindowStrip"),{
+    lang:LANG, blocks:BLOCKS, windows:w,
+    nowBlockId:blockNow(), selectedId:current,
+    blockName:b=>t(b.name),
+    blockStats:b=>{
+      const vis=visible(b), cust=customStepsForBlock(b.id);
+      const tot=vis.length+cust.length;
+      const done=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length + cust.filter(c=>day(TODAY).done["custom."+c.id]).length;
+      return {done,tot};
+    },
+    onSelect:bid=>{ selectBlock(bid); }
+  });
+  AZVisuals.renderTodayProgress($("#azTodayProgress"),{
+    lang:LANG, done:dayCount(TODAY), tot:allSteps(), streak:streak()
+  });
 }
 function buildArc(){
   const w=liveWindows();
@@ -2079,6 +2177,7 @@ function buildArc(){
     block:t(bn.name), span:t(bn.span), start:w?w.baseLabel:"05:00"
   });
   document.querySelectorAll(".seg").forEach(s=>s.setAttribute("aria-current", s.dataset.b===current));
+  syncVisualWidgets(w);
 }
 
 /* =========================================================
@@ -2108,6 +2207,8 @@ function renderRail(){
     r.appendChild(btn);
   });
   document.querySelectorAll(".seg").forEach(s=>s.setAttribute("aria-current", s.dataset.b===current));
+  syncVisualWidgets(w);
+  if(azShell) azShell.render();
 }
 function selectBlock(id){
   current=id;
@@ -2117,15 +2218,50 @@ function selectBlock(id){
 function renderBlock(){
   const w=liveWindows();
   const b=BLOCKS.find(x=>x.id===current);
+  const vis=visible(b);
+  const custAll=customStepsForBlock(b.id);
+  const totB=vis.length+custAll.length;
+  const doneB=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length + custAll.filter(c=>day(TODAY).done["custom."+c.id]).length;
   const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
   const h=$("#blockHead"); h.innerHTML="";
-  h.appendChild(el("p","eyebrow",timeStr+" · "+t(b.span)));
-  h.appendChild(el("h2",null,t(b.name)));
+  const row=el("div","az-bh-row");
+  const left=el("div","az-bh-title-wrap");
+  if(window.AZVisuals && AZVisuals.EMBLEMS[b.id]){
+    const emb=el("span","az-bh-emb"); emb.innerHTML=AZVisuals.EMBLEMS[b.id]; left.appendChild(emb);
+  }
+  const tbox=el("div");
+  tbox.appendChild(el("p","eyebrow",timeStr+" · "+t(b.span)));
+  tbox.appendChild(el("h2",null,t(b.name)));
+  left.appendChild(tbox);
+  row.appendChild(left);
+  row.appendChild(el("span","az-bh-pill",doneB+"/"+totB+" "+(LANG==="en"?"steps checked":"pași bifați")));
+  h.appendChild(row);
   h.appendChild(el("p","tag",t(b.tag)));
+
+  const ctrls=el("div","az-bh-controls");
+  const cTrad=el("div","az-bh-ctrl");
+  const swT=el("button","switch"); swT.id="tradSwitch"; swT.setAttribute("aria-pressed",!!S.trad);
+  swT.onclick=()=>{
+    S.trad=!S.trad; save("prefs");
+    renderRail(); renderBlock(); renderOverview(); renderStreak();
+    if(view==="progres") renderProgress();
+  };
+  const txT=el("span"); txT.innerHTML="<b>"+U("tradLayer")+"</b> · "+U("tradHint");
+  cTrad.appendChild(swT); cTrad.appendChild(txT);
+  ctrls.appendChild(cTrad);
+
+  const cMech=el("div","az-bh-ctrl");
+  const swM=el("button","switch"); swM.id="mechSwitch"; swM.setAttribute("aria-pressed",!!mechCompact);
+  swM.onclick=()=>{ mechCompact=!mechCompact; renderBlock(); };
+  cMech.appendChild(swM); cMech.appendChild(el("span",null,U("mechCompactLab")));
+  ctrls.appendChild(cMech);
+  h.appendChild(ctrls);
+
   const c=$("#steps"); c.innerHTML="";
+  c.classList.toggle("az-mech-compact", !!mechCompact);
   const labels={breath:"openBreath",viz:"openViz",jurnal:"openJournal",aff:"openAff"};
   let tradStarted=false;
-  visible(b).forEach(({s,i})=>{
+  vis.forEach(({s,i})=>{
     if(s.trad && !tradStarted){ tradStarted=true; c.appendChild(el("div","divider",U("tradDivider"))); }
     const id=b.id+"."+i;
     const on=!!day(TODAY).done[id];
@@ -2142,6 +2278,10 @@ function renderBlock(){
     if(s.dur) top.appendChild(el("span","dur",s.dur));
     body.appendChild(top);
     if(s.d) body.appendChild(el("p","step-body",t(s.d)));
+    const mtog=el("button","az-mech-toggle",U("mechShowBtn"));
+    mtog.type="button";
+    mtog.onclick=()=>{ const open=box.classList.toggle("mech-open"); mtog.textContent=U(open?"mechHideBtn":"mechShowBtn"); };
+    body.appendChild(mtog);
     const m=el("div","mech");
     m.appendChild(el("b",null,U(s.trad?"tradition":"mechanism")));
     const mt=document.createElement("span"); mt.innerHTML=t(s.m); m.appendChild(mt);
@@ -2206,7 +2346,12 @@ function renderOverview(){
     const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
     const c=el("button","ov-card");
     c.style.setProperty("--oc","var(--c-"+b.id+")");
-    c.appendChild(el("h3",null,t(b.name)));
+    const hd=el("div","az-ov-head");
+    if(window.AZVisuals && AZVisuals.EMBLEMS[b.id]){
+      const em=el("span","az-ov-emb"); em.innerHTML=AZVisuals.EMBLEMS[b.id]; hd.appendChild(em);
+    }
+    hd.appendChild(el("h3",null,t(b.name)));
+    c.appendChild(hd);
     c.appendChild(el("div","ovt",timeStr+" · "+t(b.span)));
     const ol=el("ol");
     visible(b).forEach(({s})=>ol.appendChild(el("li",null,t(s.t))));
@@ -3136,8 +3281,8 @@ function renderMini(target,data){
     c.appendChild(card);
   });
   if(target==="#yama"){
-    const b=el("button","btn",U("repTitle"));
-    b.style.cssText="grid-column:1/-1;justify-self:start;margin-top:2px";
+    const b=el("button","btn primary",U("yamaOpenRepere"));
+    b.style.cssText="grid-column:1/-1;justify-self:start;margin-top:6px";
     b.onclick=()=>setView("repere");
     c.appendChild(b);
   }
@@ -3309,25 +3454,24 @@ function renderAll(){
   renderSafety();
   renderQuiz();
   renderFooter();
-  $("#tradSwitch").setAttribute("aria-pressed",!!S.trad);
+  if(window.AZVisuals && $("#azSomnToc")) AZVisuals.renderSomnToc($("#azSomnToc"), LANG);
+  if($("#tradSwitch")) $("#tradSwitch").setAttribute("aria-pressed",!!S.trad);
   renderStreak();
   if(azEditor) azEditor.render();
   if(window.AZGoogle) AZGoogle.renderTopButton($("#azTopAuth"));
+  if(azShell) azShell.render();
   if(view==="jurnal") renderJournal();
   if(view==="progres") renderProgress();
   updateRead();
 }
-$("#tradSwitch").onclick=()=>{
-  S.trad=!S.trad; save("prefs");
-  $("#tradSwitch").setAttribute("aria-pressed",S.trad);
-  renderRail(); renderBlock(); renderOverview(); renderStreak();
-  if(view==="progres") renderProgress();
-};
 document.querySelectorAll("#lang button").forEach(b=>{
-  b.onclick=()=>{ if(b.dataset.l===LANG) return; LANG=b.dataset.l; S.lang=LANG; save("prefs"); renderAll(); };
+  b.onclick=()=>{ if(b.dataset.l===LANG) return; LANG=b.dataset.l; S.lang=LANG; save("ui"); renderAll(); };
 });
 if($("#azOpenProgBtn")) $("#azOpenProgBtn").onclick=()=>setView("program");
+if($("#azHeroProgBtn")) $("#azHeroProgBtn").onclick=()=>setView("program");
 if($("#azQuickGoogleBtn")) $("#azQuickGoogleBtn").onclick=()=>{ setView("program"); };
+if($("#azJumpNowBtn")) $("#azJumpNowBtn").onclick=()=>{ const bh=$("#blockHead"); if(bh) bh.scrollIntoView({behavior:"smooth",block:"start"}); };
+if($("#azFootInstBtn")) $("#azFootInstBtn").onclick=()=>{ if(window.azTriggerPwaInstall) window.azTriggerPwaInstall(); };
 
 /* =========================================================
    TEXTE PERSISTENTE + GOOGLE + EDITOR + INIT
@@ -3355,6 +3499,7 @@ if(window.AZGoogle){
 if(window.AZSchedule && $("#azEditorRoot")){
   azEditor=AZSchedule.mountEditor($("#azEditorRoot"),{
     googleSlotId:"az-gcal-slot-main",
+    googleSlotHost:"azProgSyncHost",
     getLang:()=>LANG,
     getSchedule:()=>S.schedule,
     setSchedule:(nextSched,reason)=>{
@@ -3367,6 +3512,19 @@ if(window.AZSchedule && $("#azEditorRoot")){
     },
     toast:(m)=>toast(m),
     toastUndo:(m,fn)=>toast(m,fn)
+  });
+}
+if(window.AZVisuals){
+  azShell=AZVisuals.mountShell({
+    getView:()=>view,
+    setView:(id)=>setView(id),
+    getLang:()=>LANG,
+    tr:(k)=>U(k),
+    getTodayDone:()=>dayCount(TODAY),
+    getTodayTot:()=>allSteps(),
+    getStreak:()=>streak(),
+    toast:(m)=>toast(m),
+    onLayoutChange:()=>{ if(view==="program" && azEditor) azEditor.render(); updateRead(); }
   });
 }
 
@@ -3407,26 +3565,24 @@ setView("rutina");
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
   }
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  var bar = document.getElementById('az-pwa-bar');
-  if (standalone && bar) { bar.style.display = 'none'; document.body.classList.remove('az-has-pwa'); return; }
-  if (bar) document.body.classList.add('az-has-pwa');
+  var footInst = document.getElementById('azFootInstall');
+  if (standalone && footInst) footInst.style.display = 'none';
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.azTriggerPwaInstall = function(){
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function(r){
+        if (r && r.outcome === 'accepted' && footInst) footInst.style.display = 'none';
+        deferred = null;
+      });
+    } else {
+      var m = document.getElementById('az-pwa-modal');
+      if (m) m.hidden = false;
+    }
+  };
   var btn = document.getElementById('az-pwa-btn');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      if (deferred) {
-        deferred.prompt();
-        deferred.userChoice.then(function(r){
-          if (r && r.outcome === 'accepted' && bar) { bar.style.display = 'none'; document.body.classList.remove('az-has-pwa'); }
-          deferred = null;
-        });
-      } else {
-        var m = document.getElementById('az-pwa-modal');
-        if (m) m.hidden = false;
-      }
-    });
-  }
+  if (btn) btn.addEventListener('click', window.azTriggerPwaInstall);
 })();
 </script>
 

@@ -9,8 +9,8 @@
   var WEEKDAYS = ["MO", "TU", "WE", "TH", "FR"];
   var WEEKEND = ["SA", "SU"];
   var VALID_BLOCKS = ["trezire", "dimineata", "zi", "seara", "noapte", "personal"];
-  var PX_PER_MIN = 1.6; // 96 px / oră
-  var MIN_VISUAL_MIN = 22; // ~35 px înălțime minimă — 0 suprapuneri vizuale
+  var PX_PER_MIN = 2.8; // 168 px / oră — blocurile consecutive de 10-15 min au 100% lățime, 0 trunchiere
+  var MIN_VISUAL_MIN = 10; // ~28 px înălțime minimă — 0 suprapuneri și 0 coloane strivite pe blocuri consecutive
   var MIN_DUR = 5;
   var MAX_MIN = 1439; // 23:59 (niciodată 24:00, invalid în Google Calendar și input[type="time"])
 
@@ -990,11 +990,17 @@
 
       root.innerHTML = "";
 
-      // 1. Slot pentru bara de sincronizare Google Calendar (umplut de AZGoogle)
+      // 1. Slot pentru bara de sincronizare Google Calendar (în container extern lângă Hero dacă există, altfel sus)
+      var extHost = opts.googleSlotHost ? (typeof opts.googleSlotHost === "string" ? document.getElementById(opts.googleSlotHost) : opts.googleSlotHost) : null;
       var gcalSlot = document.createElement("div");
       gcalSlot.className = "az-gcal-slot";
       gcalSlot.id = opts.googleSlotId || "az-gcal-slot-main";
-      root.appendChild(gcalSlot);
+      if (extHost) {
+        extHost.innerHTML = "";
+        extHost.appendChild(gcalSlot);
+      } else {
+        root.appendChild(gcalSlot);
+      }
 
       // 2. Bara de control a editorului
       var bar = document.createElement("div");
@@ -1165,11 +1171,27 @@
       var tlHead = document.createElement("div");
       tlHead.className = "az-tl-head";
       var isCoarse = global.matchMedia && global.matchMedia("(pointer: coarse)").matches;
-      tlHead.innerHTML = "<b>" + tr("tlTitle", L) + "</b><span>" + tr(isCoarse ? "tlHintTouch" : "tlHintDesktop", L) + "</span>";
+      var tlTopRow = document.createElement("div");
+      tlTopRow.className = "az-tl-head-row";
+      var tlTit = document.createElement("b");
+      tlTit.textContent = tr("tlTitle", L);
+      var expBtn = document.createElement("button");
+      expBtn.type = "button";
+      expBtn.className = "az-tl-exp-btn";
+      expBtn.textContent = state.expandedDay
+        ? (L === "en" ? "Compact view" : "Vedere compactă")
+        : (L === "en" ? "Expand full day" : "Extinde toată ziua");
+      expBtn.onclick = function () { state.expandedDay = !state.expandedDay; render(); };
+      tlTopRow.appendChild(tlTit);
+      tlTopRow.appendChild(expBtn);
+      var tlHint = document.createElement("span");
+      tlHint.textContent = tr(isCoarse ? "tlHintTouch" : "tlHintDesktop", L);
+      tlHead.appendChild(tlTopRow);
+      tlHead.appendChild(tlHint);
       tlCard.appendChild(tlHead);
 
       var tlScroll = document.createElement("div");
-      tlScroll.className = "az-tl-scroll";
+      tlScroll.className = "az-tl-scroll" + (state.expandedDay ? " az-tl-expanded" : "");
 
       var earliestMin = sc.items.length ? Math.min.apply(null, sc.items.map(function (x) { return x.startMin; })) : sc.wakeMin;
       var minHour = Math.max(0, Math.min(4, Math.floor(earliestMin / 60)));
@@ -1238,6 +1260,7 @@
           (state.editMode ? " editable" : "") +
           (!it.enabled ? " disabled" : "") +
           (state.selectedId === it.id ? " selected" : "") +
+          (hPx <= 34 ? " compact-chip" : "") +
           (hPx >= 54 ? " tall" : "");
         evEl.dataset.id = it.id;
         evEl.tabIndex = 0;

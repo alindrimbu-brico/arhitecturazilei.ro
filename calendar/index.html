@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <link rel="stylesheet" href="/az-app.css">
+<link rel="stylesheet" href="/az-layout.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
@@ -42,6 +43,11 @@
   --c-trezire:#E4A342;--c-dimineata:#3FB6D8;--c-zi:#8090F2;--c-seara:#EF8256;--c-noapte:#A585F2;
   --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 34px -18px rgba(0,0,0,.8);
 }
+:root[data-block="trezire"]{--accent:var(--c-trezire)}
+:root[data-block="dimineata"]{--accent:var(--c-dimineata)}
+:root[data-block="zi"]{--accent:var(--c-zi)}
+:root[data-block="seara"]{--accent:var(--c-seara)}
+:root[data-block="noapte"]{--accent:var(--c-noapte)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--ink);
   font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.62;
@@ -53,24 +59,27 @@ a{color:var(--accent);text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .eyebrow{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-3)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--ground) 90%,transparent);
-  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:14px;height:60px}
-.top b{font-family:"Newsreader",serif;font-weight:600;font-size:18px;letter-spacing:-.02em}
-.top .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
-.top nav{margin-left:auto;display:flex;gap:12px;align-items:center}
-.top nav a{font-size:13.5px;color:var(--ink-2);text-decoration:none}
-.top nav a:hover{color:var(--accent)}
+.wrap{max-width:1340px;margin:0 auto;padding:0 28px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--surface) 92%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;height:68px}
+.top b{font-family:"Newsreader",serif;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.top nav{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top nav a.back-pill{font-size:13.5px;font-weight:500;color:var(--ink);text-decoration:none;padding:6px 13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.top nav a.back-pill:hover{border-color:var(--accent);color:var(--accent)}
+.iconbtn{width:34px;height:34px;border-radius:999px;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--ink-2)}
+.iconbtn:hover{background:var(--surface-2);border-color:var(--accent);color:var(--accent)}
+.iconbtn svg{width:16px;height:16px}
 .lang{display:flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden}
 .lang button{padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-3)}
 .lang button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
-.hero{padding:36px 0 22px}
-.hero h1{font-size:clamp(28px,4.4vw,40px);line-height:1.12;margin-top:10px;max-width:24ch}
-.hero p{margin-top:12px;color:var(--ink-2);max-width:64ch;font-size:15.5px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
-.sec{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px}
-.sec h2{font-size:23px}
+.hero{padding:28px 0 18px}
+.hero h1{font-size:clamp(30px,3.8vw,44px);line-height:1.1;margin-top:8px;max-width:24ch}
+.hero p{margin-top:12px;color:var(--ink-2);max-width:60ch;font-size:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.sec{display:flex;align-items:baseline;gap:14px;margin:52px 0 18px}
+.sec h2{font-size:clamp(24px,2.4vw,30px)}
 .sec .line{flex:1;height:1px;background:var(--line)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:10px;font-size:13.5px;
   font-weight:600;border:1px solid var(--line-strong);transition:.18s}
@@ -106,17 +115,22 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
 <div class="top"><div class="wrap top-in">
   <span class="dot"></span><b><a href="/" id="brandHome" style="color:inherit;text-decoration:none">Arhitectura Zilei</a></b>
   <nav>
-    <a href="/" id="navHome">Rutina</a>
+    <a href="/" id="navHome" class="back-pill">← Înapoi la aplicație</a>
     <div id="azTopAuth" class="az-top-auth"></div>
+    <button type="button" class="iconbtn" id="calThemeBtn" aria-label="Temă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"></path></svg></button>
     <div class="lang" id="lang"><button type="button" data-l="ro">RO</button><button type="button" data-l="en">EN</button></div>
   </nav>
 </div></div>
 
 <main class="wrap">
-  <div class="hero">
-    <p class="eyebrow" id="eyebrow"></p>
-    <h1 id="h1"></h1>
-    <p id="lead"></p>
+  <div class="az-prog-top" style="margin-top:24px">
+    <div class="hero" style="padding:8px 0">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="h1"></h1>
+      <p id="lead"></p>
+      <div class="az-prog-bridge" id="bridge"></div>
+    </div>
+    <div id="azCalSyncHost"></div>
   </div>
 
   <div id="azCalEditor"></div>
@@ -166,7 +180,34 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   }
 
   let S = loadState();
-  if (S.theme === "dark" || S.theme === "light") document.documentElement.setAttribute("data-theme", S.theme);
+  function applyTheme(){
+    if (S.theme === "dark" || S.theme === "light") document.documentElement.setAttribute("data-theme", S.theme);
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  applyTheme();
+  // Accent circadian dinamic identic cu aplicația principală
+  (function setCircadianAccent(){
+    const w = AZSchedule.computeBlockWindows(S.schedule);
+    const base = w ? w.baseStartH : 5;
+    const d = new Date();
+    const h = d.getHours() + d.getMinutes() / 60;
+    const x = h < base ? h + 24 : h;
+    let cur = "noapte";
+    ["trezire","dimineata","zi","seara","noapte"].forEach(id => {
+      const bw = w && w.blocks[id];
+      if (bw && x >= bw.h[0] && x < bw.h[1]) cur = id;
+    });
+    document.documentElement.setAttribute("data-block", cur);
+  })();
+  const calThBtn = document.getElementById("calThemeBtn");
+  if (calThBtn) {
+    calThBtn.onclick = () => {
+      const ord = ["auto","light","dark"];
+      S.theme = ord[(ord.indexOf(S.theme) + 1) % ord.length];
+      applyTheme();
+      saveState(S, true);
+    };
+  }
 
   let LANG = (S.lang === "ro" || S.lang === "en") ? S.lang : ((navigator.language || "ro").slice(0,2) === "en" ? "en" : "ro");
   try { const sl = localStorage.getItem("az-cal-lang"); if (sl === "ro" || sl === "en") LANG = sl; } catch(e){}
@@ -180,9 +221,10 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   }
 
   const T = {
-    eyebrow:["Editor interactiv · Google Calendar automat","Interactive editor · automatic Google Calendar"],
+    eyebrow:["Editor vizual · sincronizare automată Google Calendar","Visual editor · automatic Google Calendar sync"],
     h1:["Personalizează programul zilnic și sincronizează cu Google Calendar","Customize your daily schedule and sync with Google Calendar"],
     lead:["Bifează activitățile dorite, trage cu mouse-ul orele de început și sfârșit, elimină sau adaugă activități noi, apoi conectează-ți contul Google dintr-un clic. Calendarul tău separat „Arhitectura Zilei” se actualizează automat pe telefon și pe ceas.","Check the activities you want, drag start and end times with your mouse, remove or add custom blocks, then link your Google account in one click. Your dedicated 'Arhitectura Zilei' calendar updates automatically on your phone and watch."],
+    bridge:["Cele 17 blocuri orare grupează practic cei 26 de pași din Rutină în alarme clare pentru calendar.","These 17 time blocks group the 26 Routine steps into clear calendar reminders."],
     hWatch:["Notificările pe telefon și pe ceas","Notifications on phone and watch"],
     hImport:["Alternativa offline (.ics) — Apple Calendar / Outlook","Offline alternative (.ics) — Apple Calendar / Outlook"],
     f1:["Personalizarea rămâne salvată în browser și, opțional, sincronizată cu contul tău Google.","Your customizations stay in your browser and, optionally, synced with your Google account."]
@@ -230,12 +272,12 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   function applyLang(){
     const li = L();
     document.documentElement.lang = LANG;
-    ["eyebrow","h1","lead","hWatch","hImport","f1"].forEach(k => {
+    ["eyebrow","h1","lead","bridge","hWatch","hImport","f1"].forEach(k => {
       const el = document.getElementById(k);
       if (el) el.textContent = T[k][li];
     });
     const navH = document.getElementById("navHome");
-    navH.textContent = LANG === "en" ? "Routine" : "Rutina";
+    navH.textContent = LANG === "en" ? "← Back to full app" : "← Înapoi la aplicație";
     navH.href = LANG === "en" ? "/en/" : "/";
     const bH = document.getElementById("brandHome");
     if (bH) bH.href = LANG === "en" ? "/en/" : "/";
@@ -269,6 +311,7 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
 
   editor = AZSchedule.mountEditor(document.getElementById("azCalEditor"), {
     googleSlotId: "az-gcal-slot-cal",
+    googleSlotHost: "azCalSyncHost",
     getLang: () => LANG,
     getSchedule: () => S.schedule,
     setSchedule: (nextSched, reason) => {

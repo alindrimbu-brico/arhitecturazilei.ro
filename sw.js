@@ -1,4 +1,4 @@
-const CACHE = 'arhitectura-zilei-pwa-v4';
+const CACHE = 'arhitectura-zilei-pwa-v5';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -7,9 +7,11 @@ const PRECACHE = [
   '/calendar/',
   '/calendar/index.html',
   '/az-app.css',
+  '/az-layout.css',
   '/az-config.js',
   '/az-schedule.js',
   '/az-google.js',
+  '/az-visuals.js',
   '/site.webmanifest',
   '/icon-192.png',
   '/icon-512.png'

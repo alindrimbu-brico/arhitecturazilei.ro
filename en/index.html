@@ -719,6 +719,7 @@ kbd{
 .noscript{max-width:var(--maxw);margin:0 auto;padding:14px 22px;font-size:13.5px;color:var(--ink-2);
   background:var(--surface-2);border-bottom:1px solid var(--line)}
 </style>
+<link rel="stylesheet" href="/az-layout.css">
 
 <div class="readbar"><i id="readFill" style="width: 0%;"></i></div>
 
@@ -740,52 +741,81 @@ kbd{
 
 <main class="wrap">
   <section id="view-rutina">
-    <div class="hero">
-      <p class="eyebrow" data-t="heroEyebrow">Circadian protocol · working with the subconscious</p>
-      <h1 data-t="heroTitle">The day is built in five windows. The rest is execution.</h1>
-      <p class="sub" data-t="heroSub">The brain is not equally available all day. It has moments when it lets itself be written to — on waking and on falling asleep — and moments when it only executes. The routine below places each practice exactly in the window where your physiology works for you rather than against you.</p>
-      <div class="arc">
-        <div class="arc-bar" id="arcBar"><div class="arc-track"><button class="seg" data-b="trezire" style="flex: 0 0 12.5%; --sc: var(--c-trezire);" aria-current="false"><span class="sn">Waking</span><span class="st">05:30</span></button><button class="seg" data-b="dimineata" style="flex: 0 0 8.33333%; --sc: var(--c-dimineata);" aria-current="false"><span class="sn">Morning</span><span class="st">07:00</span></button><button class="seg" data-b="zi" style="flex: 0 0 33.3333%; --sc: var(--c-zi);" aria-current="false"><span class="sn">Daytime</span><span class="st">09:00</span></button><button class="seg" data-b="seara" style="flex: 0 0 14.5833%; --sc: var(--c-seara);" aria-current="true"><span class="sn">Evening</span><span class="st">18:00</span></button><button class="seg" data-b="noapte" style="flex: 0 0 31.25%; --sc: var(--c-noapte);" aria-current="false"><span class="sn">Night</span><span class="st">21:30</span></button></div><div class="now-line" data-label="now" style="left: 56.8056%;"></div></div>
+    <div class="az-hero-band">
+      <div class="az-hero-split">
+        <div class="hero" style="margin-bottom:0">
+          <p class="eyebrow" data-t="heroEyebrow">Circadian protocol · working with the subconscious</p>
+          <h1 data-t="heroTitle">The day is built in five windows. The rest is execution.</h1>
+          <p class="sub" data-t="heroSub">The brain is not equally available all day. It has moments when it lets itself be written to — on waking and on falling asleep — and moments when it only executes. The routine below places each practice exactly in the window where your physiology works for you rather than against you.</p>
+          <div class="az-hero-actions">
+            <button type="button" class="btn primary" id="azJumpNowBtn" data-t="jumpNowBtn">Go to current window steps ↓</button>
+            <button type="button" class="btn" id="azHeroProgBtn" data-t="ctaProgBtn">Customize schedule</button>
+          </div>
+        </div>
+        <div id="azSolarDial"></div>
+      </div>
+      <div class="az-wstrip-wrap">
+        <div class="az-wstrip" id="azWindowStrip"></div>
+        <div class="arc-bar" id="arcBar"></div>
         <p class="arc-note" id="arcNote">It is 18:38 — you are in the Evening block (closing the loops). The bar spans the day from 05:00 to 05:00.</p>
       </div>
     </div>
-    <div class="reper" id="reperCard"><div><p class="sk">Today's foundation · Asteya</p><h3>Non-stealing</h3><p class="task">Measure just once today how long you spent on your phone. Change nothing, resolve nothing — simply learn the exact figure.</p><div class="acts"><button class="btn primary">Practised today</button><button class="btn ghost">Open the full foundation</button></div></div><div class="reper-side"><span class="cnt">not practised yet</span><span class="cnt">II.30</span></div></div>
-    <div class="az-cta-strip" id="azCtaStrip">
-      <div class="az-cta-txt">
-        <b data-t="ctaProgTitle">Your daily schedule &amp; Google Calendar</b>
-        <span data-t="ctaProgSub">Customize times with your mouse and checkboxes, add or remove activities, and sync everything automatically to Google Calendar.</span>
+
+    <div class="az-work-grid">
+      <div class="routine">
+        <aside class="rail" id="rail"></aside>
+        <div id="azBlockCol">
+          <div class="block-head" id="blockHead"><p class="eyebrow">18:00 – 21:30 · closing the loops</p><h2>Evening</h2><p class="tag">Whatever is still open at ten o'clock runs in the background all night.</p></div>
+          <div class="steps" id="steps"></div>
+        </div>
       </div>
-      <div class="az-cta-acts">
-        <button type="button" class="btn primary" id="azOpenProgBtn" data-t="ctaProgBtn">Customize schedule</button>
-        <button type="button" class="btn" id="azQuickGoogleBtn" data-t="ctaCalBtn">Google Calendar</button>
-      </div>
+      <aside class="az-today-aside" id="azTodayAside">
+        <div class="az-today-aside-head">
+          <h3 data-t="todayAsideTitle">Today, alongside your steps</h3>
+          <span class="eyebrow" data-t="todayAsideSub">Progress · Foundation · Google Calendar</span>
+        </div>
+        <div class="az-prog-card" id="azTodayProgress"></div>
+        <div class="reper" id="reperCard"><div><p class="sk">Today's foundation · Asteya</p><h3>Non-stealing</h3><p class="task">Measure just once today how long you spent on your phone. Change nothing, resolve nothing — simply learn the exact figure.</p><div class="acts"><button class="btn primary">Practised today</button><button class="btn ghost">Open the full foundation</button></div></div><div class="reper-side"><span class="cnt">not practised yet</span><span class="cnt">II.30</span></div></div>
+        <div class="az-cta-strip" id="azCtaStrip">
+          <div class="az-cta-txt">
+            <b data-t="ctaProgTitle">Your daily schedule &amp; Google Calendar</b>
+            <span data-t="ctaProgSub">Customize times with your mouse and checkboxes, add or remove activities, and sync everything automatically to Google Calendar.</span>
+          </div>
+          <div class="az-cta-acts">
+            <button type="button" class="btn primary" id="azOpenProgBtn" data-t="ctaProgBtn">Customize schedule</button>
+            <button type="button" class="btn" id="azQuickGoogleBtn" data-t="ctaCalBtn">Google Calendar</button>
+          </div>
+        </div>
+      </aside>
     </div>
-    <div class="switch-row">
-      <button class="switch" id="tradSwitch" aria-pressed="false"></button>
-      <div class="switch-txt"><b data-t="tradLayer">The traditional layer</b><span data-t="tradHint">Ten practices from yoga, ayurveda and Taoism, layered onto the routine</span></div>
+
+    <div class="az-overview-band">
+      <span class="az-chapter-kicker" data-t="ovKicker">02 · The full day at a glance</span>
+      <div class="sec-title"><h2 data-t="ovTitle">The whole routine at a glance</h2><span class="line"></span></div>
+      <p class="arc-note" style="margin:0 0 18px" data-t="ovNote">All 26 steps of the day, in order. Click a block to open it together with its mechanisms.</p>
+      <div class="ov-grid" id="overview"></div>
     </div>
-    <div class="routine">
-      <aside class="rail" id="rail"><button class="rail-item" aria-current="false" style="--rc: var(--c-trezire);"><span class="rail-idx">1</span><div><div class="rail-name">Waking</div><div class="rail-time">05:30 – 08:00 · 0/6</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="false" style="--rc: var(--c-dimineata);"><span class="rail-idx">2</span><div><div class="rail-name">Morning</div><div class="rail-time">07:00 – 09:30 · 0/5</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="false" style="--rc: var(--c-zi);"><span class="rail-idx">3</span><div><div class="rail-name">Daytime</div><div class="rail-time">09:00 – 18:00 · 0/6</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="true" style="--rc: var(--c-seara);"><span class="rail-idx">4</span><div><div class="rail-name">Evening</div><div class="rail-time">18:00 – 21:30 · 0/4</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button><button class="rail-item" aria-current="false" style="--rc: var(--c-noapte);"><span class="rail-idx">5</span><div><div class="rail-name">Night</div><div class="rail-time">21:30 – 23:00 · 0/5</div><div class="rail-bar"><div class="rail-fill" style="width: 0%;"></div></div></div></button></aside>
-      <div>
-        <div class="block-head" id="blockHead"><p class="eyebrow">18:00 – 21:30 · closing the loops</p><h2>Evening</h2><p class="tag">Whatever is still open at ten o'clock runs in the background all night.</p></div>
-        <div class="steps" id="steps"><div class="step"><button class="check" aria-pressed="false" aria-label="Lower the light after sunset"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Lower the light after sunset</span><span class="dur">—</span></div><p class="step-body">Low warm lamps, ceiling light off, screens at their dimmest.</p><div class="mech"><b>Mechanism</b><span>The same retinal cells that wake you in the morning are far more sensitive in the evening. A small amount of blue light at ten o'clock delays melatonin far more effectively than the same amount at noon.</span></div></div></div><div class="step"><button class="check" aria-pressed="false" aria-label="The dump: write down everything still unfinished"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">The dump: write down everything still unfinished</span><span class="dur">5 min</span></div><p class="step-body">Each item with its concrete first step written beside it.</p><div class="mech"><b>Mechanism</b><span>The Zeigarnik effect: unfinished tasks stay active in working memory and resurface exactly when you lie down. What closes them is not completion but a concrete plan written outside your head.</span></div><div class="step-actions"><button class="btn">Open the journal</button><button class="chip-y" title="Non-grasping">Aparigraha</button></div></div></div><div class="step"><button class="check" aria-pressed="false" aria-label="Review: three things that went well, one lesson"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Review: three things that went well, one lesson</span><span class="dur">5 min</span></div><p class="step-body">No judgement and no justifications. Observation only.</p><div class="mech"><b>Mechanism</b><span>The brain has a negativity bias: unpleasant events encode more strongly. Explicitly reviewing what worked rebalances the material sleep is about to consolidate tonight.</span></div><div class="step-actions"><button class="btn">Open the journal</button><button class="chip-y" title="Non-harming">Ahimsa</button></div></div></div><div class="step"><button class="check" aria-pressed="false" aria-label="Dinner three hours before bed; no alcohol"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg></button><div><div class="step-top"><span class="step-title">Dinner three hours before bed; no alcohol</span><span class="dur">—</span></div><p class="step-body">If you do drink, at least four hours before sleep.</p><div class="mech"><b>Mechanism</b><span>Digestion raises core temperature, and falling asleep requires it to drop by about one degree. Alcohol sedates, but it suppresses precisely the REM sleep in which the day is processed emotionally.</span></div></div></div></div>
-      </div>
-    </div>
-    <div class="sec-title"><h2 data-t="ovTitle">The whole routine at a glance</h2><span class="line"></span></div>
-    <p class="arc-note" style="margin:0 0 16px" data-t="ovNote">All 26 steps of the day, in order. Click a block to open it together with its mechanisms.</p>
-    <div class="ov-grid" id="overview"><button class="ov-card" style="--oc: var(--c-trezire);"><h3>Waking</h3><div class="ovt">05:30 – 08:00 · the first 10 minutes</div><ol><li>Stay 60 seconds with your eyes closed. No phone.</li><li>400–500 ml of water, with a pinch of salt and a little lemon</li><li>Natural light straight into your eyes: 5–10 minutes outdoors</li><li>Move for two or three minutes</li><li>Delay caffeine by 90–120 minutes</li><li>The phone stays off until the morning block is done</li></ol></button><button class="ov-card" style="--oc: var(--c-dimineata);"><h3>Morning</h3><div class="ovt">07:00 – 09:30 · 30–45 minutes</div><ol><li>Coherence breathing, 5 minutes</li><li>The visualization protocol, 10 minutes</li><li>Write by hand: the intention, three gratitudes, one important task</li><li>Read your declarations out loud, once</li><li>Define the first physical action of the day</li></ol></button><button class="ov-card" style="--oc: var(--c-zi);"><h3>Daytime</h3><div class="ovt">09:00 – 18:00 · execution blocks</div><ol><li>The first 90-minute block goes to the hardest task</li><li>A real 15-minute break between blocks</li><li>Micro-reset under stress: the physiological sigh</li><li>Non-sleep deep rest (NSDR), 10–20 minutes</li><li>Movement: 30–45 minutes, at least moderate intensity</li><li>The day's evidence</li></ol></button><button class="ov-card" style="--oc: var(--c-seara);"><h3>Evening</h3><div class="ovt">18:00 – 21:30 · closing the loops</div><ol><li>Lower the light after sunset</li><li>The dump: write down everything still unfinished</li><li>Review: three things that went well, one lesson</li><li>Dinner three hours before bed; no alcohol</li></ol></button><button class="ov-card" style="--oc: var(--c-noapte);"><h3>Night</h3><div class="ovt">21:30 – 23:00 · the last 20 minutes</div><ol><li>No screens for 45–60 minutes. Room at 18–19 °C, complete darkness</li><li>Progressive relaxation, from your toes to the crown of your head</li><li>Replay the same visualization scene, 5 minutes</li><li>Ask one open question for the night and leave it unanswered</li><li>The last thought: gratitude in the past tense</li></ol></button></div>
   </section>
 
   <section id="view-program" hidden="">
-    <div class="hero" style="margin-bottom:22px">
-      <p class="eyebrow" data-t="progEyebrow">Visual editor · automatic Google Calendar sync</p>
-      <h1 style="font-size:clamp(26px,3.8vw,36px)" data-t="progTitle">Customize your daily schedule and sync with Google Calendar</h1>
-      <p class="sub" data-t="progLead">Check the activities you want, drag start and end times directly with your mouse, remove what you do not use, or add your own activities. Your custom schedule updates the app immediately and syncs automatically to a separate Google Calendar.</p>
+    <div class="az-prog-top">
+      <div class="hero">
+        <p class="eyebrow" data-t="progEyebrow">Visual editor · automatic Google Calendar sync</p>
+        <h1 data-t="progTitle">Customize your daily schedule and sync with Google Calendar</h1>
+        <p class="sub" data-t="progLead">Check the activities you want, drag start and end times directly with your mouse, remove what you do not use, or add your own activities. Your custom schedule updates the app immediately and syncs automatically to a separate Google Calendar.</p>
+        <div class="az-prog-bridge" data-t="progBridge">These 17 time blocks group the 26 Routine steps into clear calendar reminders.</div>
+      </div>
+      <div id="azProgSyncHost"></div>
     </div>
     <div id="azEditorRoot"></div>
   </section>
 
   <section id="view-instrumente" hidden="">
+    <div class="hero" style="margin-bottom:26px">
+      <p class="eyebrow" data-t="instEyebrow">Guided practices · morning and evening</p>
+      <h1 data-t="instTitle">Daily tools, ready to launch in one click</h1>
+      <p class="sub" data-t="instLead">The full morning session, the 6-step visualization protocol, 8 guided breathing patterns, and your personal declarations — all in one place.</p>
+    </div>
     <div class="session" id="session"><p class="eyebrow">The morning session</p><h3 class="" style="font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 17px; margin-top: 8px; line-height: 1.35; color: var(--ink-2);">The morning's three practices, chained into a single seventeen-minute sequence. You start it once; it moves from one to the next on its own.</h3><div class="ses-steps"><div class="ses-step"><b>Breathing</b><span>5:00</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div><div class="ses-step"><b>Visualization</b><span>10:00</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div><div class="ses-step"><b>Journal</b><span>—</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div></div><div class="viz-bar"><button class="btn primary">Start the session</button></div></div>
     <div class="sec-title" style="margin-top:0"><h2 data-t="vizTitleSec">The visualization protocol</h2><span class="line"></span></div>
     <div class="card">
@@ -845,6 +875,11 @@ kbd{
   </section>
 
   <section id="view-jurnal" hidden="">
+    <div class="hero" style="margin-bottom:24px">
+      <p class="eyebrow" data-t="jrnEyebrow">Daily writing · morning and evening</p>
+      <h1 data-t="jrnTitle">The journal that closes today and prepares tomorrow</h1>
+      <p class="sub" data-t="jrnLead">In the morning you set your intention, gratitudes, and single key task; in the evening you dump open loops and extract one lesson. Everything saves automatically by date.</p>
+    </div>
     <div class="datebar">
       <button class="nav-btn" id="dPrev" aria-label="Previous day">←</button>
       <span class="d mono" id="dLabel"></span>
@@ -855,6 +890,11 @@ kbd{
   </section>
 
   <section id="view-progres" hidden="">
+    <div class="hero" style="margin-bottom:24px">
+      <p class="eyebrow" data-t="prgEyebrow">Your real rhythm · last 28 days</p>
+      <h1 data-t="prgTitle">Daily progress and backup</h1>
+      <p class="sub" data-t="prgLead">A day counts toward your streak once you check at least 40% of steps — consistency beats perfection. Sync automatically with Google Drive or copy your data manually below.</p>
+    </div>
     <div class="stat-row" id="statRow"></div>
     <div class="card">
       <div class="sec-title" style="margin-top:0"><h2 data-t="heatTitle">The last 28 days</h2><span class="line"></span></div>
@@ -880,13 +920,14 @@ kbd{
   </section>
 
   <section id="view-somn" hidden="">
-    <div class="hero" style="margin-bottom:24px">
+    <div class="hero" style="margin-bottom:20px">
       <p class="eyebrow" data-t="slEyebrow">Sleep hygiene · applied chronobiology</p>
-      <h1 style="font-size:clamp(26px,3.6vw,35px)" data-t="slTitle">Sleep is not the pause between days. It is the half in which the writing happens.</h1>
+      <h1 data-t="slTitle">Sleep is not the pause between days. It is the half in which the writing happens.</h1>
       <p class="sub" data-t="slLead">Everything the routine does during the day — the morning light, the focus block, the evening visualization — is settled at night. This section is the operational part: how to calculate your bedtime, what exactly is lost when you cut the night short, where the problem sits in your habits, and what to do at three in the morning when you are awake and should not be.</p>
     </div>
+    <div class="az-somn-toc" id="azSomnToc"></div>
 
-    <div class="sec-title" style="margin-top:0"><h2 data-t="slCalcTitle">The bedtime calculator</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-calc" style="margin-top:0"><h2 data-t="slCalcTitle">The bedtime calculator</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slCalcNote">Sleep comes in cycles of roughly 90 minutes. Waking at the end of a cycle is far easier than waking in the middle of one, even after slightly less total sleep.</p>
     <div class="card">
       <div class="calc">
@@ -898,7 +939,7 @@ kbd{
       <p class="arc-note" style="margin-top:16px" data-t="slCalcFoot">Cycles run between 80 and 110 minutes and vary from night to night, so these times are approximations, not fixed targets. The rule that matters more than all of them: the same wake time every day, Saturdays included.</p>
     </div>
 
-    <div class="sec-title"><h2 data-t="slNightTitle">The map of one night</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-night"><h2 data-t="slNightTitle">The map of one night</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slNightNote">Deep sleep gathers in the first half of the night, REM in the second. That is why the two ways of shortening a night do not cost the same thing — switch the scenario and see what is lost.</p>
     <div class="card">
       <div class="scen" id="slScen"><button class="chip" aria-pressed="true">A full night</button><button class="chip" aria-pressed="false">To bed 90 min later</button><button class="chip" aria-pressed="false">Awake 90 min earlier</button></div>
@@ -907,14 +948,14 @@ kbd{
       <div class="loss" id="slLoss">Five complete cycles: roughly 90 minutes of deep sleep concentrated in the first half and nearly two hours of REM in the second. This is the night that consolidates everything you did during the day.<br><br><b>23:15 → 07:00</b> · 7 h 32 min · deep 85 min · REM 116 min</div>
     </div>
 
-    <div class="sec-title"><h2 data-t="slProcTitle">The two processes that decide when you fall asleep</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-proc"><h2 data-t="slProcTitle">The two processes that decide when you fall asleep</h2><span class="line"></span></div>
     <div class="card">
       <div class="chart" id="slProc"><svg viewBox="0 0 860 250" role="img"><line x1="44" x2="844" y1="18" y2="18" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="68" y2="68" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="118" y2="118" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="168" y2="168" stroke="var(--line)" stroke-width="1"></line><line x1="44" x2="844" y1="218" y2="218" stroke="var(--line)" stroke-width="1"></line><rect x="728.4444444444445" y="18" width="115.55555555555554" height="200" fill="var(--accent)" fill-opacity="0.07"></rect><text x="786.2222222222222" y="209" text-anchor="middle" fill="var(--ink-3)" font-size="9.5" font-family="JetBrains Mono, monospace">the sleep window</text><path d="M44 218C51.407407407407405 213.4239838119674,73.62962962962963 199.12472633511166,88.44444444444444 190.54390287180425C103.25925925925925 181.96307940849687,118.07407407407408 174.02476697065998,132.88888888888889 166.51505922015565C147.70370370370372 159.00535146965132,162.5185185185185 152.0579522258297,177.33333333333331 145.48565636877828C192.14814814814815 138.91336051172686,206.96296296296296 132.83318205679507,221.77777777777777 127.08128407784714C236.59259259259258 121.32938609889923,251.40740740740745 116.00817614012311,266.22222222222223 110.97426849509085C281.037037037037 105.94036085005858,295.85185185185185 101.28337986911211,310.66666666666663 96.87783820765357C325.48148148148147 92.47229654619501,340.2962962962963 88.3966310443802,355.11111111111114 84.54101852633954C369.9259259259259 80.68540600829888,384.74074074074076 77.1184923037668,399.55555555555554 73.74416309940963C414.37037037037044 70.36983389505247,429.18518518518516 67.24816618951729,444 64.29504330019648C458.8148148148149 61.34192041087567,473.62962962962956 58.609920124073284,488.44444444444446 56.02542576348469C503.25925925925924 53.4409314028961,518.074074074074 51.04995764426897,532.8888888888889 48.78807713666487C547.7037037037037 46.52619662906076,562.5185185185185 44.43368018897846,577.3333333333333 42.45414271786004C592.1481481481482 40.47460524674162,606.9629629629629 38.643290688722885,621.7777777777777 36.910852309954294C636.5925925925926 35.1784139311857,651.4074074074074 33.57569629123273,666.2222222222223 32.05951244524843C681.0370370370371 30.54332859926413,695.8518518518518 29.140672882817825,710.6666666666667 27.81374923404846C725.4814814814815 26.486825585279092,740.2962962962963 25.259258726442255,755.1111111111111 24.097970552632177C769.9259259259259 22.9366823788221,784.7407407407409 21.86234861662669,799.5555555555555 20.84602019118799C814.3703703703703 19.82969176574929,836.5925925925926 18.474336698531317,844 18" fill="none" stroke="var(--sl-s)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M44 154C58.81481481481481 145.33333333333331,103.25925925925927 116,132.88888888888889 102.00000000000001C162.5185185185185 88,192.14814814814815 74.66666666666666,221.77777777777777 70C251.40740740740745 65.33333333333334,284.74074074074076 69,310.66666666666663 74C336.59259259259255 79,355.11111111111114 98.33333333333333,377.33333333333337 100C399.55555555555554 101.66666666666667,418.074074074074 91,444 84C469.925925925926 77,499.55555555555554 65.66666666666666,532.8888888888889 58C566.2222222222223 50.33333333333334,614.3703703703704 37.33333333333334,644 38C673.6296296296296 38.66666666666666,692.1481481481482 50.66666666666666,710.6666666666667 62C729.1851851851851 73.33333333333334,740.2962962962963 93.33333333333331,755.1111111111111 105.99999999999999C769.9259259259259 118.66666666666667,784.7407407407409 128.66666666666669,799.5555555555555 138C814.3703703703703 147.33333333333331,836.5925925925926 158,844 162" fill="none" stroke="var(--sl-c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><line x1="44" x2="44" y1="18" y2="218" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4"></line><text x="44" y="240" text-anchor="start" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">07:00 · wake</text><line x1="266.22222222222223" x2="266.22222222222223" y1="18" y2="218" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4"></line><text x="266.22222222222223" y="240" text-anchor="middle" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">12:00 · noon</text><line x1="755.1111111111111" x2="755.1111111111111" y1="18" y2="218" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="3 4"></line><text x="755.1111111111111" y="240" text-anchor="middle" fill="var(--ink-3)" font-size="10" font-family="JetBrains Mono, monospace">23:00 · bed</text><text x="377.33333333333337" y="118" text-anchor="middle" fill="var(--ink-3)" font-size="10">the afternoon dip</text><text x="559.5555555555555" y="102.00000000000001" fill="var(--sl-s)" font-size="11.5" font-weight="600">Sleep pressure</text><text x="461.7777777777778" y="34" text-anchor="middle" fill="var(--sl-c)" font-size="11.5" font-weight="600">Alerting signal</text></svg></div>
       <div class="legend" id="slProcLeg"><span><i style="background:var(--sl-s)"></i>Sleep pressure</span><span><i style="background:var(--sl-c)"></i>Alerting signal</span></div>
       <p class="arc-note" style="margin-top:14px" data-th="slProcNote"><b>Sleep pressure</b> accumulates from the moment you wake, in the form of adenosine: the longer you stay awake, the higher it climbs. The <b>circadian alerting signal</b> is an independent wave, driven by light. You fall asleep easily only when pressure is high <i>and</i> the alerting signal has come down — hence the two classic mistakes: the afternoon nap, which discharges the pressure, and evening light, which keeps the signal up. The wave's evening peak, around 20–21, explains why you feel energetic right before bed; it is not a sign that you do not need sleep.</p>
     </div>
 
-    <div class="sec-title"><h2 data-t="slAuditTitle">The sleep hygiene audit</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-audit"><h2 data-t="slAuditTitle">The sleep hygiene audit</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slAuditNote">Sixteen factors, ordered by how much they weigh. Answer honestly — the score is only useful if it is real. At the end you get the three things to change first.</p>
     <div class="card">
       <div class="score">
@@ -928,10 +969,10 @@ kbd{
       <div class="prio" id="slPrio"></div>
     </div>
 
-    <div class="sec-title"><h2 data-t="slChronoTitle">Your chronotype</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-chrono"><h2 data-t="slChronoTitle">Your chronotype</h2><span class="line"></span></div>
     <div class="card" id="slChrono"><p>Chronotype is largely genetic and shifts with age. It is not a preference and it is not corrected by willpower — it is accommodated. The test below is indicative, not clinical.</p><button class="btn primary" style="margin-top: 16px;">Start the test (6 questions)</button></div>
 
-    <div class="sec-title"><h2 data-t="slDiaryTitle">The sleep diary</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-diary"><h2 data-t="slDiaryTitle">The sleep diary</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slDiaryNote">Fill it in each morning, from memory and approximately — minute-level precision does not matter, the two-week pattern does. It is also the instrument any sleep specialist will ask you for.</p>
     <div class="card">
       <div class="calc" id="slDiaryForm"><div><label for="sl-b">Went to bed at</label><input id="sl-b" type="time"></div><div><label for="sl-w">Got up at</label><input id="sl-w" type="time"></div><div><label for="sl-lat">Minutes to fall asleep</label><input id="sl-lat" type="number" min="0" max="180" step="5"></div><div><label for="sl-wk">Night-time awakenings</label><input id="sl-wk" type="number" min="0" max="10"></div><div><label>How I felt on waking</label><div class="qstars"><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="false">3</button><button aria-pressed="false">4</button><button aria-pressed="false">5</button></div></div></div>
@@ -940,17 +981,17 @@ kbd{
       <p class="arc-note" style="margin-top:12px" data-t="slEffNote">Sleep efficiency is time asleep divided by time in bed. Consistently below 85%, together with daytime sleepiness, is the classical signal worth discussing with a doctor. Above 90% is normal.</p>
     </div>
 
-    <div class="sec-title"><h2 data-t="slProtoTitle">The “I am awake and I should not be” protocol</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-proto"><h2 data-t="slProtoTitle">The “I am awake and I should not be” protocol</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slProtoNote">The central rule of cognitive behavioural therapy for insomnia: the bed must stay associated with sleep, not with the effort to sleep. Every hour spent awake in bed weakens that association.</p>
     <div class="card"><div class="seq" id="slProto"><div class="seq-item"><div class="seq-n">01</div><div><div class="seq-t">Do not look at the clock</div><div class="seq-d">The first decision of the night. The information is of no use to you, and counting the hours left instantly starts the stress response.</div></div></div><div class="seq-item"><div class="seq-n">02</div><div><div class="seq-t">If about 20 minutes have passed, get up</div><div class="seq-d">Do not measure them — estimate. Staying in bed awake teaches the brain that the bed is where you struggle to sleep.</div></div></div><div class="seq-item"><div class="seq-n">03</div><div><div class="seq-t">Go to another room, with very dim light</div><div class="seq-d">One small warm lamp, at knee height. No ceiling light and no screens.</div></div></div><div class="seq-item"><div class="seq-n">04</div><div><div class="seq-t">Do something boring, on paper</div><div class="seq-d">Slow reading, something monotonous — in any case nothing involving a screen, work or decisions.</div></div></div><div class="seq-item"><div class="seq-n">05</div><div><div class="seq-t">If thoughts are circling, write them down</div><div class="seq-d">Ten lines is enough. What is written no longer has to be held in mind, and the loop closes more easily than if you try to stop it.</div></div></div><div class="seq-item"><div class="seq-n">06</div><div><div class="seq-t">Return to bed only when you feel sleepy</div><div class="seq-d">Sleepy, not tired. The difference is that sleepiness closes your eyes by itself.</div></div></div><div class="seq-item"><div class="seq-n">07</div><div><div class="seq-t">Repeat as many times as needed</div><div class="seq-d">Even three times in one night. The method works through repetition, over one or two weeks, not on the first night.</div></div></div><div class="seq-item"><div class="seq-n">08</div><div><div class="seq-t">Wake at the same time, however much you slept</div><div class="seq-d">The hardest and most important part. If you make it up in the morning, you move the problem into the next night and keep it alive.</div></div></div></div></div>
 
-    <div class="sec-title"><h2 data-t="slMythTitle">Eight things people say that do not hold up</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-myths"><h2 data-t="slMythTitle">Eight things people say that do not hold up</h2><span class="line"></span></div>
     <div id="slMyths"><div class="rep"><button class="rep-head"><span class="rep-n">01</span><div><div class="rep-sk">“I catch up at the weekend.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>It is not fully recoverable. A long Saturday lie-in reduces the sleep debt but does not fully repair the accumulated attentional and metabolic deficit, while the shift in hours moves the circadian clock one to two hours later — hence Sunday insomnia and a heavy Monday morning. The effect has a name: social jetlag.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">02</span><div><div class="rep-sk">“Alcohol helps me sleep.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>It helps you fall asleep and prevents you from sleeping. It is a sedative, not a sleep inducer: it shortens latency, then suppresses REM in the first part of the night and produces micro-arousals in the second, as it is metabolised. The result is a night that looks complete and does not restore.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">03</span><div><div class="rep-sk">“I function fine on five hours.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Statistically, almost certainly not. The proportion of people with a genuine short-sleep genetic variant is estimated at under 1%. What actually happens: performance declines steadily, but your perception of your own performance declines with it — you get used to the deficit and take it for your normal state.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">04</span><div><div class="rep-sk">“Melatonin is a sleeping pill.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Melatonin is a timing signal, not a sedative. It tells the body that darkness has fallen; it does not produce sleep by itself. It is useful mainly for shifting the clock — jetlag, night shifts, a delayed clock — in small doses taken some hours before bed. Large doses taken at bedtime generally do less than the people taking them hope.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">05</span><div><div class="rep-sk">“I stay in bed longer, to catch more sleep.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>The effect is the opposite. Long stretches spent awake in bed lower sleep efficiency and weaken the association between bed and sleep. Paradoxically, one of the most effective interventions in insomnia is restricting time in bed, under supervision — not extending it.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">06</span><div><div class="rep-sk">“I fall asleep with the TV on, so it helps me.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>You fall asleep despite it. A lit screen produces light and variable sound all night, which means repeated micro-arousals and less deep sleep. If you need a sound background, choose something constant and without a picture.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">07</span><div><div class="rep-sk">“Snoring is annoying but harmless.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>Simple snoring is common. Snoring with breathing pauses that someone else has noticed, with a choking sensation or with severe daytime sleepiness, is something else: it is the sign of sleep apnoea, which is diagnosed and treated, and which untreated raises cardiovascular risk.</p></div></div><div class="rep" style="margin-top: 9px;"><button class="rep-head"><span class="rep-n">08</span><div><div class="rep-sk">“Dreams do not matter, they are just noise.”</div></div><div class="rep-meta"><span>+</span></div></button><div class="rep-body"><p>REM sleep, where most dreams occur, is the phase in which the day's emotional processing happens and distant associations form. This does not mean every dream carries a message to decode, but it does mean that cutting REM — through alcohol or by waking too early — costs precisely where the subconscious material is worked.</p></div></div></div>
 
-    <div class="sec-title"><h2 data-t="slSuppTitle">On supplements</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-supp"><h2 data-t="slSuppTitle">On supplements</h2><span class="line"></span></div>
     <div class="card"><div class="mech" style="margin-top:0" id="slSupp"><b>What can be said honestly</b><strong>Melatonin</strong> is a timing signal, not a sedative. It has reasonable evidence for shifting the clock — jetlag, night shifts, a delayed clock — in small doses, on the order of 0.5–1 mg, taken some hours before the target bedtime. In some countries it is sold as a supplement, in others it is a prescription medicine, and over-the-counter doses are often far above what has been studied.<br><br><strong>Magnesium</strong> has modest evidence, mostly in people who are deficient. It does no harm, but it replaces nothing on the list above.<br><br><strong>Valerian, passionflower, glycine</strong> — inconsistent results in studies, probably a small effect. They are not dangerous, but they are not worth substituting for a change of schedule.<br><br><strong>The general rule:</strong> no supplement compensates for a chaotic bedtime or for light at eleven at night. The correct order is behaviour first, supplement possibly after. Any supplement goes past a doctor if you take other medication, if you are pregnant or if you have a chronic condition — melatonin included, since it interacts with anticoagulants and with diabetes medication.</div></div>
 
-    <div class="sec-title"><h2 data-t="slRedTitle">When it is no longer sleep hygiene</h2><span class="line"></span></div>
+    <div class="sec-title" id="sl-sec-red"><h2 data-t="slRedTitle">When it is no longer sleep hygiene</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 14px" data-t="slRedNote">The signals below are not solved by a routine and should not be ignored. Each has a treatment, and some of them carry serious consequences if left undiagnosed.</p>
     <div class="card" id="slRed"><div class="redflag"><i></i><span>Loud snoring with breathing pauses someone else has noticed, a choking sensation on waking, a dry mouth and morning headaches</span></div><div class="redflag"><i></i><span>Severe daytime sleepiness despite apparently sufficient time in bed — especially if you doze off while driving</span></div><div class="redflag"><i></i><span>Insomnia lasting more than three months, on most nights of the week</span></div><div class="redflag"><i></i><span>An irresistible urge to move your legs in the evening, with unpleasant sensations that ease with movement</span></div><div class="redflag"><i></i><span>Behaviours during sleep: intense talking, large movements, getting out of bed, aggression during dreams</span></div><div class="redflag"><i></i><span>Sudden uncontrollable sleep attacks during the day, or sudden muscle weakness with strong emotion</span></div><div class="redflag"><i></i><span>Poor sleep accompanied by persistent sadness, loss of interest, or anxiety that does not let up</span></div></div>
   </section>
@@ -1022,6 +1063,13 @@ kbd{
 
 <footer class="footer">
   <div class="wrap">
+    <div class="az-foot-install" id="azFootInstall">
+      <div>
+        <b data-t="footInstTitle">Install Arhitectura Zilei as an app on phone or desktop</b>
+        <span data-t="footInstSub">Launches straight from your home screen and works offline too.</span>
+      </div>
+      <button type="button" class="btn primary" id="azFootInstBtn" data-t="footInstBtn">Install app</button>
+    </div>
     <div class="foot-grid">
       <div class="foot-brand">
         <b>Arhitectura Zilei</b>
@@ -1059,6 +1107,7 @@ kbd{
 <script src="/az-config.js"></script>
 <script src="/az-schedule.js"></script>
 <script src="/az-google.js"></script>
+<script src="/az-visuals.js"></script>
 <script>
 /* =========================================================
    i18n: fiecare text e o pereche [română, engleză]
@@ -1148,7 +1197,28 @@ const UI = {
   reperCount0:["încă nepracticat","not practised yet"],
   reperCount1:["practicat o dată","practised once"],
   sesTitle:["Sesiunea de dimineață","The morning session"],
-  sesNote:["Cele trei practici ale dimineții, legate într-o singură secvență de șaptesprezece minute. Pornești o dată; trece singură de la una la alta.","The morning's three practices, chained into a single seventeen-minute sequence. You start it once; it moves from one to the next on its own."],
+  sesNote:["Cele trei practici ale dimineții, legate într-o singură secvență de cincisprezece minute + jurnal. Pornești o dată; trece singură de la una la alta.","The morning's three practices, chained into a single fifteen-minute sequence plus journal. You start it once; it moves from one to the next on its own."],
+  jumpNowBtn:["Vezi pașii ferestrei de acum ↓","Go to current window steps ↓"],
+  todayAsideTitle:["Azi, pe lângă pași","Today, alongside your steps"],
+  todayAsideSub:["Progres · Reper · Google Calendar","Progress · Foundation · Google Calendar"],
+  ovKicker:["02 · Toată ziua dintr-o privire","02 · The full day at a glance"],
+  progBridge:["Cele 17 blocuri orare grupează practic cei 26 de pași din Rutină în alarme clare pentru calendar.","These 17 time blocks group the 26 Routine steps into clear calendar reminders."],
+  instEyebrow:["Practici ghidate · dimineața și seara","Guided practices · morning and evening"],
+  instTitle:["Instrumentele zilnice, gata de pornit dintr-un clic","Daily tools, ready to launch in one click"],
+  instLead:["Sesiunea completă de dimineață, protocolul de vizualizare în 6 pași, 8 ritmuri de respirație dirijată și declarațiile tale personale — toate într-un singur loc.","The full morning session, the 6-step visualization protocol, 8 guided breathing patterns, and your personal declarations — all in one place."],
+  jrnEyebrow:["Scriere zilnică · dimineața și seara","Daily writing · morning and evening"],
+  jrnTitle:["Jurnalul care închide ziua și pregătește mâine","The journal that closes today and prepares tomorrow"],
+  jrnLead:["Dimineața fixezi intenția, recunoștințele și singura sarcină decisivă; seara descarci ce a rămas deschis și extragi o singură lecție. Totul se salvează automat pe zi.","In the morning you set your intention, gratitudes, and single key task; in the evening you dump open loops and extract one lesson. Everything saves automatically by date."],
+  prgEyebrow:["Ritmul tău real · ultimele 28 de zile","Your real rhythm · last 28 days"],
+  prgTitle:["Progresul zilnic și copia de siguranță","Daily progress and backup"],
+  prgLead:["O zi intră în serie când bifezi cel puțin 40% din pași — consecvența bate perfecțiunea. Poți sincroniza automat cu Google Drive sau copia manual datele de mai jos.","A day counts toward your streak once you check at least 40% of steps — consistency beats perfection. Sync automatically with Google Drive or copy your data manually below."],
+  footInstTitle:["Instalează Arhitectura Zilei ca aplicație pe telefon sau calculator","Install Arhitectura Zilei as an app on phone or desktop"],
+  footInstSub:["Se deschide instant de pe ecranul principal și funcționează inclusiv offline.","Launches straight from your home screen and works offline too."],
+  footInstBtn:["Instalează aplicația","Install app"],
+  yamaOpenRepere:["Deschide fișele complete și practica zilnică în Repere →","Open full cards and daily practice in Foundations →"],
+  mechCompactLab:["Mecanisme compacte","Compact mechanisms"],
+  mechShowBtn:["Vezi mecanismul ▾","Show mechanism ▾"],
+  mechHideBtn:["Ascunde mecanismul ▴","Hide mechanism ▴"],
   sesStart:["Pornește sesiunea","Start the session"], sesStop:["Oprește","Stop"], sesPause:["Pauză","Pause"], sesResume:["Continuă","Resume"],
   ses1:["Respirație","Breathing"], ses2:["Vizualizare","Visualization"], ses3:["Jurnal","Journal"],
   sesDone:["Sesiune încheiată. Mai rămâne jurnalul.","Session complete. The journal is what remains."],
@@ -2013,7 +2083,10 @@ function fmt(s){ return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2
 const VIEWS=[["rutina","tabRutina"],["program","tabProgram"],["instrumente","tabInstrumente"],["jurnal","tabJurnal"],["progres","tabProgres"],["somn","tabSomn"],["repere","tabRepere"],["traditii","tabTraditii"],["stiinta","tabStiinta"]];
 let view="rutina";
 let azEditor=null;
+let azShell=null;
+let mechCompact=false;
 function buildTabs(){
+  if(azShell){ azShell.render(); return; }
   const n=$("#tabs"); n.innerHTML="";
   VIEWS.forEach(([id,key])=>{
     const b=el("button","tab",U(key));
@@ -2027,6 +2100,7 @@ function setView(v,keepScroll){
   view=v;
   VIEWS.forEach(([id])=>{ $("#view-"+id).hidden = id!==v; });
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected", x.dataset.v===v));
+  if(azShell) azShell.render();
   if(v==="progres"){ renderProgress(); renderBackup(); }
   if(v==="jurnal") renderJournal();
   if(v==="repere") renderRepere();
@@ -2049,6 +2123,30 @@ function blockNow(){
     if(x>=bh[0]&&x<bh[1]) return b.id;
   }
   return "noapte";
+}
+function syncVisualWidgets(w){
+  if(!window.AZVisuals) return;
+  AZVisuals.renderSolarDial($("#azSolarDial"),{
+    lang:LANG, blocks:BLOCKS, windows:w, hourNow:hourNow(),
+    nowBlockId:blockNow(), selectedId:current,
+    blockName:b=>t(b.name),
+    onSelect:bid=>{ selectBlock(bid); const bh=$("#blockHead"); if(bh) bh.scrollIntoView({behavior:"smooth",block:"start"}); }
+  });
+  AZVisuals.renderWindowStrip($("#azWindowStrip"),{
+    lang:LANG, blocks:BLOCKS, windows:w,
+    nowBlockId:blockNow(), selectedId:current,
+    blockName:b=>t(b.name),
+    blockStats:b=>{
+      const vis=visible(b), cust=customStepsForBlock(b.id);
+      const tot=vis.length+cust.length;
+      const done=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length + cust.filter(c=>day(TODAY).done["custom."+c.id]).length;
+      return {done,tot};
+    },
+    onSelect:bid=>{ selectBlock(bid); }
+  });
+  AZVisuals.renderTodayProgress($("#azTodayProgress"),{
+    lang:LANG, done:dayCount(TODAY), tot:allSteps(), streak:streak()
+  });
 }
 function buildArc(){
   const w=liveWindows();
@@ -2079,6 +2177,7 @@ function buildArc(){
     block:t(bn.name), span:t(bn.span), start:w?w.baseLabel:"05:00"
   });
   document.querySelectorAll(".seg").forEach(s=>s.setAttribute("aria-current", s.dataset.b===current));
+  syncVisualWidgets(w);
 }
 
 /* =========================================================
@@ -2108,6 +2207,8 @@ function renderRail(){
     r.appendChild(btn);
   });
   document.querySelectorAll(".seg").forEach(s=>s.setAttribute("aria-current", s.dataset.b===current));
+  syncVisualWidgets(w);
+  if(azShell) azShell.render();
 }
 function selectBlock(id){
   current=id;
@@ -2117,15 +2218,50 @@ function selectBlock(id){
 function renderBlock(){
   const w=liveWindows();
   const b=BLOCKS.find(x=>x.id===current);
+  const vis=visible(b);
+  const custAll=customStepsForBlock(b.id);
+  const totB=vis.length+custAll.length;
+  const doneB=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length + custAll.filter(c=>day(TODAY).done["custom."+c.id]).length;
   const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
   const h=$("#blockHead"); h.innerHTML="";
-  h.appendChild(el("p","eyebrow",timeStr+" · "+t(b.span)));
-  h.appendChild(el("h2",null,t(b.name)));
+  const row=el("div","az-bh-row");
+  const left=el("div","az-bh-title-wrap");
+  if(window.AZVisuals && AZVisuals.EMBLEMS[b.id]){
+    const emb=el("span","az-bh-emb"); emb.innerHTML=AZVisuals.EMBLEMS[b.id]; left.appendChild(emb);
+  }
+  const tbox=el("div");
+  tbox.appendChild(el("p","eyebrow",timeStr+" · "+t(b.span)));
+  tbox.appendChild(el("h2",null,t(b.name)));
+  left.appendChild(tbox);
+  row.appendChild(left);
+  row.appendChild(el("span","az-bh-pill",doneB+"/"+totB+" "+(LANG==="en"?"steps checked":"pași bifați")));
+  h.appendChild(row);
   h.appendChild(el("p","tag",t(b.tag)));
+
+  const ctrls=el("div","az-bh-controls");
+  const cTrad=el("div","az-bh-ctrl");
+  const swT=el("button","switch"); swT.id="tradSwitch"; swT.setAttribute("aria-pressed",!!S.trad);
+  swT.onclick=()=>{
+    S.trad=!S.trad; save("prefs");
+    renderRail(); renderBlock(); renderOverview(); renderStreak();
+    if(view==="progres") renderProgress();
+  };
+  const txT=el("span"); txT.innerHTML="<b>"+U("tradLayer")+"</b> · "+U("tradHint");
+  cTrad.appendChild(swT); cTrad.appendChild(txT);
+  ctrls.appendChild(cTrad);
+
+  const cMech=el("div","az-bh-ctrl");
+  const swM=el("button","switch"); swM.id="mechSwitch"; swM.setAttribute("aria-pressed",!!mechCompact);
+  swM.onclick=()=>{ mechCompact=!mechCompact; renderBlock(); };
+  cMech.appendChild(swM); cMech.appendChild(el("span",null,U("mechCompactLab")));
+  ctrls.appendChild(cMech);
+  h.appendChild(ctrls);
+
   const c=$("#steps"); c.innerHTML="";
+  c.classList.toggle("az-mech-compact", !!mechCompact);
   const labels={breath:"openBreath",viz:"openViz",jurnal:"openJournal",aff:"openAff"};
   let tradStarted=false;
-  visible(b).forEach(({s,i})=>{
+  vis.forEach(({s,i})=>{
     if(s.trad && !tradStarted){ tradStarted=true; c.appendChild(el("div","divider",U("tradDivider"))); }
     const id=b.id+"."+i;
     const on=!!day(TODAY).done[id];
@@ -2142,6 +2278,10 @@ function renderBlock(){
     if(s.dur) top.appendChild(el("span","dur",s.dur));
     body.appendChild(top);
     if(s.d) body.appendChild(el("p","step-body",t(s.d)));
+    const mtog=el("button","az-mech-toggle",U("mechShowBtn"));
+    mtog.type="button";
+    mtog.onclick=()=>{ const open=box.classList.toggle("mech-open"); mtog.textContent=U(open?"mechHideBtn":"mechShowBtn"); };
+    body.appendChild(mtog);
     const m=el("div","mech");
     m.appendChild(el("b",null,U(s.trad?"tradition":"mechanism")));
     const mt=document.createElement("span"); mt.innerHTML=t(s.m); m.appendChild(mt);
@@ -2206,7 +2346,12 @@ function renderOverview(){
     const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
     const c=el("button","ov-card");
     c.style.setProperty("--oc","var(--c-"+b.id+")");
-    c.appendChild(el("h3",null,t(b.name)));
+    const hd=el("div","az-ov-head");
+    if(window.AZVisuals && AZVisuals.EMBLEMS[b.id]){
+      const em=el("span","az-ov-emb"); em.innerHTML=AZVisuals.EMBLEMS[b.id]; hd.appendChild(em);
+    }
+    hd.appendChild(el("h3",null,t(b.name)));
+    c.appendChild(hd);
     c.appendChild(el("div","ovt",timeStr+" · "+t(b.span)));
     const ol=el("ol");
     visible(b).forEach(({s})=>ol.appendChild(el("li",null,t(s.t))));
@@ -3136,8 +3281,8 @@ function renderMini(target,data){
     c.appendChild(card);
   });
   if(target==="#yama"){
-    const b=el("button","btn",U("repTitle"));
-    b.style.cssText="grid-column:1/-1;justify-self:start;margin-top:2px";
+    const b=el("button","btn primary",U("yamaOpenRepere"));
+    b.style.cssText="grid-column:1/-1;justify-self:start;margin-top:6px";
     b.onclick=()=>setView("repere");
     c.appendChild(b);
   }
@@ -3309,25 +3454,24 @@ function renderAll(){
   renderSafety();
   renderQuiz();
   renderFooter();
-  $("#tradSwitch").setAttribute("aria-pressed",!!S.trad);
+  if(window.AZVisuals && $("#azSomnToc")) AZVisuals.renderSomnToc($("#azSomnToc"), LANG);
+  if($("#tradSwitch")) $("#tradSwitch").setAttribute("aria-pressed",!!S.trad);
   renderStreak();
   if(azEditor) azEditor.render();
   if(window.AZGoogle) AZGoogle.renderTopButton($("#azTopAuth"));
+  if(azShell) azShell.render();
   if(view==="jurnal") renderJournal();
   if(view==="progres") renderProgress();
   updateRead();
 }
-$("#tradSwitch").onclick=()=>{
-  S.trad=!S.trad; save("prefs");
-  $("#tradSwitch").setAttribute("aria-pressed",S.trad);
-  renderRail(); renderBlock(); renderOverview(); renderStreak();
-  if(view==="progres") renderProgress();
-};
 document.querySelectorAll("#lang button").forEach(b=>{
-  b.onclick=()=>{ if(b.dataset.l===LANG) return; LANG=b.dataset.l; S.lang=LANG; save("prefs"); renderAll(); };
+  b.onclick=()=>{ if(b.dataset.l===LANG) return; LANG=b.dataset.l; S.lang=LANG; save("ui"); renderAll(); };
 });
 if($("#azOpenProgBtn")) $("#azOpenProgBtn").onclick=()=>setView("program");
+if($("#azHeroProgBtn")) $("#azHeroProgBtn").onclick=()=>setView("program");
 if($("#azQuickGoogleBtn")) $("#azQuickGoogleBtn").onclick=()=>{ setView("program"); };
+if($("#azJumpNowBtn")) $("#azJumpNowBtn").onclick=()=>{ const bh=$("#blockHead"); if(bh) bh.scrollIntoView({behavior:"smooth",block:"start"}); };
+if($("#azFootInstBtn")) $("#azFootInstBtn").onclick=()=>{ if(window.azTriggerPwaInstall) window.azTriggerPwaInstall(); };
 
 /* =========================================================
    TEXTE PERSISTENTE + GOOGLE + EDITOR + INIT
@@ -3355,6 +3499,7 @@ if(window.AZGoogle){
 if(window.AZSchedule && $("#azEditorRoot")){
   azEditor=AZSchedule.mountEditor($("#azEditorRoot"),{
     googleSlotId:"az-gcal-slot-main",
+    googleSlotHost:"azProgSyncHost",
     getLang:()=>LANG,
     getSchedule:()=>S.schedule,
     setSchedule:(nextSched,reason)=>{
@@ -3367,6 +3512,19 @@ if(window.AZSchedule && $("#azEditorRoot")){
     },
     toast:(m)=>toast(m),
     toastUndo:(m,fn)=>toast(m,fn)
+  });
+}
+if(window.AZVisuals){
+  azShell=AZVisuals.mountShell({
+    getView:()=>view,
+    setView:(id)=>setView(id),
+    getLang:()=>LANG,
+    tr:(k)=>U(k),
+    getTodayDone:()=>dayCount(TODAY),
+    getTodayTot:()=>allSteps(),
+    getStreak:()=>streak(),
+    toast:(m)=>toast(m),
+    onLayoutChange:()=>{ if(view==="program" && azEditor) azEditor.render(); updateRead(); }
   });
 }
 
@@ -3407,26 +3565,24 @@ setView("rutina");
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
   }
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  var bar = document.getElementById('az-pwa-bar');
-  if (standalone && bar) { bar.style.display = 'none'; document.body.classList.remove('az-has-pwa'); return; }
-  if (bar) document.body.classList.add('az-has-pwa');
+  var footInst = document.getElementById('azFootInstall');
+  if (standalone && footInst) footInst.style.display = 'none';
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.azTriggerPwaInstall = function(){
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function(r){
+        if (r && r.outcome === 'accepted' && footInst) footInst.style.display = 'none';
+        deferred = null;
+      });
+    } else {
+      var m = document.getElementById('az-pwa-modal');
+      if (m) m.hidden = false;
+    }
+  };
   var btn = document.getElementById('az-pwa-btn');
-  if (btn) {
-    btn.addEventListener('click', function(){
-      if (deferred) {
-        deferred.prompt();
-        deferred.userChoice.then(function(r){
-          if (r && r.outcome === 'accepted' && bar) { bar.style.display = 'none'; document.body.classList.remove('az-has-pwa'); }
-          deferred = null;
-        });
-      } else {
-        var m = document.getElementById('az-pwa-modal');
-        if (m) m.hidden = false;
-      }
-    });
-  }
+  if (btn) btn.addEventListener('click', window.azTriggerPwaInstall);
 })();
 </script>
 
