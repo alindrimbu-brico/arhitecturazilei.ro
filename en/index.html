@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arhitectura Zilei — a neuroscience-based daily routine</title>
-<meta name="description" content="A daily routine built on the five windows of the day, with the neuroscience behind every step, plus a layer of practices from yoga, ayurveda and Taoism: a 6-step visualization protocol, eight breathing patterns, the dosha clock, dinacharya, and a full sleep-hygiene section with a calculator, an audit and a sleep diary. Free, no account.">
+<meta name="description" content="A neuroscience-based daily routine built on the five windows of the day, with an interactive visual schedule editor, optional Google sign-in, and automatic Google Calendar sync.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://arhitecturazilei.ro/en/">
 <link rel="alternate" hreflang="ro" href="https://arhitecturazilei.ro/">
@@ -30,6 +30,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap">
+<link rel="stylesheet" href="/az-app.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script type="application/ld+json">[
 {"@context":"https://schema.org","@type":"WebSite","name":"Arhitectura Zilei","url":"https://arhitecturazilei.ro/","inLanguage":"en"},
 {"@context":"https://schema.org","@type":"WebApplication","name":"Arhitectura Zilei","url":"https://arhitecturazilei.ro/en/","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"en","description":"A free web app for a neuroscience-based daily routine.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},
@@ -723,8 +725,9 @@ kbd{
 <div class="topbar">
   <div class="wrap topbar-in">
     <div class="brand"><span class="dot"></span><b>Arhitectura Zilei</b></div>
-    <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-v="rutina" aria-selected="true">Routine</button><button class="tab" role="tab" data-v="instrumente" aria-selected="false">Tools</button><button class="tab" role="tab" data-v="jurnal" aria-selected="false">Journal</button><button class="tab" role="tab" data-v="progres" aria-selected="false">Progress</button><button class="tab" role="tab" data-v="somn" aria-selected="false">Sleep</button><button class="tab" role="tab" data-v="repere" aria-selected="false">Foundations</button><button class="tab" role="tab" data-v="traditii" aria-selected="false">Traditions</button><button class="tab" role="tab" data-v="stiinta" aria-selected="false">Science</button></nav>
+    <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-v="rutina" aria-selected="true">Routine</button><button class="tab" role="tab" data-v="program" aria-selected="false">Schedule</button><button class="tab" role="tab" data-v="instrumente" aria-selected="false">Tools</button><button class="tab" role="tab" data-v="jurnal" aria-selected="false">Journal</button><button class="tab" role="tab" data-v="progres" aria-selected="false">Progress</button><button class="tab" role="tab" data-v="somn" aria-selected="false">Sleep</button><button class="tab" role="tab" data-v="repere" aria-selected="false">Foundations</button><button class="tab" role="tab" data-v="traditii" aria-selected="false">Traditions</button><button class="tab" role="tab" data-v="stiinta" aria-selected="false">Science</button></nav>
     <div class="tools-right">
+      <div id="azTopAuth" class="az-top-auth"></div>
       <button class="iconbtn" id="themeBtn" data-mode="auto" aria-label="Theme: follows your system — click for the light theme" title="Theme: follows your system — click for the light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"></path></svg></button>
       <div class="lang" id="lang"><a href="/" hreflang="ro">RO</a><a href="/en/" aria-current="page" hreflang="en">EN</a></div>
       <div class="streak">
@@ -747,6 +750,16 @@ kbd{
       </div>
     </div>
     <div class="reper" id="reperCard"><div><p class="sk">Today's foundation · Asteya</p><h3>Non-stealing</h3><p class="task">Measure just once today how long you spent on your phone. Change nothing, resolve nothing — simply learn the exact figure.</p><div class="acts"><button class="btn primary">Practised today</button><button class="btn ghost">Open the full foundation</button></div></div><div class="reper-side"><span class="cnt">not practised yet</span><span class="cnt">II.30</span></div></div>
+    <div class="az-cta-strip" id="azCtaStrip">
+      <div class="az-cta-txt">
+        <b data-t="ctaProgTitle">Your daily schedule &amp; Google Calendar</b>
+        <span data-t="ctaProgSub">Customize times with your mouse and checkboxes, add or remove activities, and sync everything automatically to Google Calendar.</span>
+      </div>
+      <div class="az-cta-acts">
+        <button type="button" class="btn primary" id="azOpenProgBtn" data-t="ctaProgBtn">Customize schedule</button>
+        <button type="button" class="btn" id="azQuickGoogleBtn" data-t="ctaCalBtn">Google Calendar</button>
+      </div>
+    </div>
     <div class="switch-row">
       <button class="switch" id="tradSwitch" aria-pressed="false"></button>
       <div class="switch-txt"><b data-t="tradLayer">The traditional layer</b><span data-t="tradHint">Ten practices from yoga, ayurveda and Taoism, layered onto the routine</span></div>
@@ -761,6 +774,15 @@ kbd{
     <div class="sec-title"><h2 data-t="ovTitle">The whole routine at a glance</h2><span class="line"></span></div>
     <p class="arc-note" style="margin:0 0 16px" data-t="ovNote">All 26 steps of the day, in order. Click a block to open it together with its mechanisms.</p>
     <div class="ov-grid" id="overview"><button class="ov-card" style="--oc: var(--c-trezire);"><h3>Waking</h3><div class="ovt">05:30 – 08:00 · the first 10 minutes</div><ol><li>Stay 60 seconds with your eyes closed. No phone.</li><li>400–500 ml of water, with a pinch of salt and a little lemon</li><li>Natural light straight into your eyes: 5–10 minutes outdoors</li><li>Move for two or three minutes</li><li>Delay caffeine by 90–120 minutes</li><li>The phone stays off until the morning block is done</li></ol></button><button class="ov-card" style="--oc: var(--c-dimineata);"><h3>Morning</h3><div class="ovt">07:00 – 09:30 · 30–45 minutes</div><ol><li>Coherence breathing, 5 minutes</li><li>The visualization protocol, 10 minutes</li><li>Write by hand: the intention, three gratitudes, one important task</li><li>Read your declarations out loud, once</li><li>Define the first physical action of the day</li></ol></button><button class="ov-card" style="--oc: var(--c-zi);"><h3>Daytime</h3><div class="ovt">09:00 – 18:00 · execution blocks</div><ol><li>The first 90-minute block goes to the hardest task</li><li>A real 15-minute break between blocks</li><li>Micro-reset under stress: the physiological sigh</li><li>Non-sleep deep rest (NSDR), 10–20 minutes</li><li>Movement: 30–45 minutes, at least moderate intensity</li><li>The day's evidence</li></ol></button><button class="ov-card" style="--oc: var(--c-seara);"><h3>Evening</h3><div class="ovt">18:00 – 21:30 · closing the loops</div><ol><li>Lower the light after sunset</li><li>The dump: write down everything still unfinished</li><li>Review: three things that went well, one lesson</li><li>Dinner three hours before bed; no alcohol</li></ol></button><button class="ov-card" style="--oc: var(--c-noapte);"><h3>Night</h3><div class="ovt">21:30 – 23:00 · the last 20 minutes</div><ol><li>No screens for 45–60 minutes. Room at 18–19 °C, complete darkness</li><li>Progressive relaxation, from your toes to the crown of your head</li><li>Replay the same visualization scene, 5 minutes</li><li>Ask one open question for the night and leave it unanswered</li><li>The last thought: gratitude in the past tense</li></ol></button></div>
+  </section>
+
+  <section id="view-program" hidden="">
+    <div class="hero" style="margin-bottom:22px">
+      <p class="eyebrow" data-t="progEyebrow">Visual editor · automatic Google Calendar sync</p>
+      <h1 style="font-size:clamp(26px,3.8vw,36px)" data-t="progTitle">Customize your daily schedule and sync with Google Calendar</h1>
+      <p class="sub" data-t="progLead">Check the activities you want, drag start and end times directly with your mouse, remove what you do not use, or add your own activities. Your custom schedule updates the app immediately and syncs automatically to a separate Google Calendar.</p>
+    </div>
+    <div id="azEditorRoot"></div>
   </section>
 
   <section id="view-instrumente" hidden="">
@@ -1018,12 +1040,12 @@ kbd{
       </div>
       <div class="foot-col">
         <h4 data-t="footKeep">Worth knowing</h4>
-        <p class="foot-note" data-th="footNote"><strong>Not medical advice.</strong> This protocol is educational. If you have a sleep, respiratory or cardiac condition, talk to your doctor before doing the breathing exercises.<br><br><strong>The numbers are averages.</strong> 90 minutes, 10 minutes of light, 16 hours to melatonin — a starting point, not constants. Calibrate them to your own chronotype.<br><br><strong>Your data stays with you.</strong> Check marks, journal and streak are saved locally in this browser. Nothing leaves it.</p>
+        <p class="foot-note" data-th="footNote"><strong>Not medical advice.</strong> This protocol is educational. If you have a sleep, respiratory or cardiac condition, talk to your doctor before doing the breathing exercises.<br><br><strong>The numbers are averages.</strong> 90 minutes, 10 minutes of light, 16 hours to melatonin — a starting point, not constants. Calibrate them to your own chronotype.<br><br><strong>Your data.</strong> By default everything stays locally in this browser. Optionally, sign in with Google to sync your schedule across devices and to Google Calendar.</p>
       </div>
     </div>
     <div class="foot-bottom">
-      <span data-t="footBottomL">Arhitectura Zilei · built for daily use</span>
-      <span data-th="keysHint">Shortcuts: <kbd>1</kbd>–<kbd>7</kbd> tabs · <kbd>S</kbd> start or stop the timer · <kbd>T</kbd> theme · <kbd>L</kbd> language</span>
+      <span><span data-t="footBottomL">Arhitectura Zilei · built for daily use</span> · <a href="/calendar/">Calendar</a> · <a href="/confidentialitate/">Privacy</a> · <a href="/termeni/">Terms</a></span>
+      <span data-th="keysHint">Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> tabs · <kbd>S</kbd> timer · <kbd>T</kbd> theme · <kbd>L</kbd> language</span>
     </div>
   </div>
 </footer>
@@ -1034,6 +1056,9 @@ kbd{
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
 </button>
 
+<script src="/az-config.js"></script>
+<script src="/az-schedule.js"></script>
+<script src="/az-google.js"></script>
 <script>
 /* =========================================================
    i18n: fiecare text e o pereche [română, engleză]
@@ -1046,8 +1071,16 @@ const UI = {
   heroEyebrow:["Protocol circadian · lucru cu subconștientul","Circadian protocol · working with the subconscious"],
   heroTitle:["Ziua se construiește în cinci ferestre. Restul e execuție.","The day is built in five windows. The rest is execution."],
   heroSub:["Creierul nu e disponibil la fel tot timpul. Are momente în care se lasă scris — la trezire și la adormire — și momente în care doar execută. Rutina de mai jos așază fiecare practică exact în fereastra în care fiziologia lucrează pentru tine, nu împotriva ta.","The brain is not equally available all day. It has moments when it lets itself be written to — on waking and on falling asleep — and moments when it only executes. The routine below places each practice exactly in the window where your physiology works for you rather than against you."],
-  tabRutina:["Rutina","Routine"], tabInstrumente:["Instrumente","Tools"], tabJurnal:["Jurnal","Journal"], tabProgres:["Progres","Progress"], tabRepere:["Repere","Foundations"], tabTraditii:["Tradiții","Traditions"], tabStiinta:["Știința","Science"],
+  tabRutina:["Rutina","Routine"], tabProgram:["Program","Schedule"], tabInstrumente:["Instrumente","Tools"], tabJurnal:["Jurnal","Journal"], tabProgres:["Progres","Progress"], tabRepere:["Repere","Foundations"], tabTraditii:["Tradiții","Traditions"], tabStiinta:["Știința","Science"],
   tabSomn:["Somn","Sleep"],
+  progEyebrow:["Editor vizual · sincronizare automată Google Calendar","Visual editor · automatic Google Calendar sync"],
+  progTitle:["Personalizează programul zilnic și sincronizează cu Google Calendar","Customize your daily schedule and sync with Google Calendar"],
+  progLead:["Bifează activitățile care ți se potrivesc, mută orele de început și sfârșit direct cu mouse-ul, elimină ce nu folosești sau adaugă activități proprii. Programul se reflectă imediat în aplicație și se poate sincroniza automat într-un calendar Google separat.","Check the activities you want, drag start and end times directly with your mouse, remove what you do not use, or add your own activities. Your custom schedule updates the app immediately and syncs automatically to a separate Google Calendar."],
+  ctaProgTitle:["Programul tău zilnic & Google Calendar","Your daily schedule & Google Calendar"],
+  ctaProgSub:["Personalizează orele cu mouse-ul și bifele, adaugă sau elimină activități și leagă totul automat la Google Calendar.","Customize times with your mouse and checkboxes, add or remove activities, and sync everything automatically to Google Calendar."],
+  ctaProgBtn:["Personalizează programul","Customize schedule"],
+  ctaCalBtn:["Google Calendar","Google Calendar"],
+  customStepTag:["Activitate personalizată","Custom activity"],
   slEyebrow:["Igiena somnului · cronobiologie aplicată","Sleep hygiene · applied chronobiology"],
   slTitle:["Somnul nu e pauza dintre zile. E jumătatea în care se scrie.","Sleep is not the pause between days. It is the half in which the writing happens."],
   slLead:["Tot ce face rutina peste zi — lumina de dimineață, blocul de focalizare, vizualizarea de seară — se decontează noaptea. Secțiunea asta e partea operațională: cum îți calculezi ora de culcare, ce se pierde exact când tai din noapte, unde stă problema în obiceiurile tale și ce faci la trei dimineața, când ești treaz și nu ar trebui.","Everything the routine does during the day — the morning light, the focus block, the evening visualization — is settled at night. This section is the operational part: how to calculate your bedtime, what exactly is lost when you cut the night short, where the problem sits in your habits, and what to do at three in the morning when you are awake and should not be."],
@@ -1126,7 +1159,7 @@ const UI = {
   copied:["Copiat în clipboard","Copied to the clipboard"],
   imported:["Date importate","Data imported"],
   importBad:["Textul lipit nu e o copie validă","The pasted text is not a valid backup"],
-  keysHint:["Scurtături: <kbd>1</kbd>–<kbd>7</kbd> file · <kbd>S</kbd> pornește sau oprește cronometrul · <kbd>T</kbd> temă · <kbd>L</kbd> limbă","Shortcuts: <kbd>1</kbd>–<kbd>7</kbd> tabs · <kbd>S</kbd> start or stop the timer · <kbd>T</kbd> theme · <kbd>L</kbd> language"],
+  keysHint:["Scurtături: <kbd>1</kbd>–<kbd>9</kbd> file · <kbd>S</kbd> cronometru · <kbd>T</kbd> temă · <kbd>L</kbd> limbă","Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> tabs · <kbd>S</kbd> timer · <kbd>T</kbd> theme · <kbd>L</kbd> language"],
   tradLayer:["Stratul tradițional","The traditional layer"],
   tradHint:["Zece practici din yoga, ayurveda și taoism, așezate peste rutină","Ten practices from yoga, ayurveda and Taoism, layered onto the routine"],
   tradition:["Tradiție și ce se poate spune azi","Tradition, and what can be said today"],
@@ -1159,10 +1192,10 @@ const UI = {
   ],
   cautionLab:["Precauție","Caution"],
   now:["acum","now"],
-  arcNote:["Acum e {time} — ești în blocul {block} ({span}). Bara acoperă ziua de la 05:00 la 05:00.","It is {time} — you are in the {block} block ({span}). The bar spans the day from 05:00 to 05:00."],
+  arcNote:["Acum e {time} — ești în blocul {block} ({span}). Bara acoperă ziua de la {start} la {start}.","It is {time} — you are in the {block} block ({span}). The bar spans the day from {start} to {start}."],
   mechanism:["Mecanism","Mechanism"],
   ovTitle:["Rutina completă, dintr-o privire","The whole routine at a glance"],
-  ovNote:["Toți cei 26 de pași ai zilei, în ordine. Apasă pe un bloc ca să-l deschizi cu mecanismele lui.","All 26 steps of the day, in order. Click a block to open it together with its mechanisms."],
+  ovNote:["Toți cei {n} pași ai zilei, în ordine. Apasă pe un bloc ca să-l deschizi cu mecanismele lui.","All {n} steps of the day, in order. Click a block to open it together with its mechanisms."],
   why:["De ce","Why"],
   openBreath:["Deschide respirația","Open the breathing tool"],
   openViz:["Deschide protocolul","Open the protocol"],
@@ -1192,7 +1225,7 @@ const UI = {
   heatTitle:["Ultimele 28 de zile","The last 28 days"],
   less:["mai puțin","less"], more:["mai mult","more"],
   byBlock:["Astăzi, pe blocuri","Today, by block"],
-  progressNote:["O zi intră în serie când ai bifat cel puțin 40% din pași. Datele rămân doar în acest browser, pe acest dispozitiv.","A day joins the streak once you have checked at least 40% of the steps. Your data stays in this browser, on this device only."],
+  progressNote:["O zi intră în serie când ai bifat cel puțin 40% din pași. Implicit datele rămân local în browser; dacă te conectezi cu Google, se sincronizează privat în contul tău.","A day joins the streak once you have checked at least 40% of the steps. By default your data stays locally in this browser; if you sign in with Google, it syncs privately to your account."],
   resetAll:["Șterge toate datele","Delete all data"],
   resetConfirm:["Sigur? Apasă din nou pentru a șterge definitiv.","Are you sure? Press again to delete permanently."],
   statStreak:["zile la rând","day streak"], statSteps:["pași bifați azi","steps checked today"],
@@ -1205,8 +1238,8 @@ const UI = {
   footTagline:["Un protocol, nu o promisiune. Fiziologia face jumătate din treabă; cealaltă jumătate o faci la ora la care te trezești.","A protocol, not a promise. Physiology does half the work; the other half you do at the hour you get up."],
   footDay:["Ziua","The day"], footTools:["Instrumente","Tools"], footKeep:["De reținut","Worth knowing"],
   footNote:[
-    "<strong>Nu e sfat medical.</strong> Protocolul e educațional. Dacă ai o afecțiune de somn, respiratorie sau cardiacă, discută cu medicul înainte de exercițiile de respirație.<br><br><strong>Cifrele sunt medii.</strong> 90 de minute, 10 minute de lumină, 16 ore până la melatonină — punct de plecare, nu constante. Calibrează-le după cronotipul tău.<br><br><strong>Datele rămân la tine.</strong> Bifările, jurnalul și seria se salvează local, în browserul acesta. Nu pleacă nicăieri.",
-    "<strong>Not medical advice.</strong> This protocol is educational. If you have a sleep, respiratory or cardiac condition, talk to your doctor before doing the breathing exercises.<br><br><strong>The numbers are averages.</strong> 90 minutes, 10 minutes of light, 16 hours to melatonin — a starting point, not constants. Calibrate them to your own chronotype.<br><br><strong>Your data stays with you.</strong> Check marks, journal and streak are saved locally in this browser. Nothing leaves it."
+    "<strong>Nu e sfat medical.</strong> Protocolul e educațional. Dacă ai o afecțiune de somn, respiratorie sau cardiacă, discută cu medicul înainte de exercițiile de respirație.<br><br><strong>Cifrele sunt medii.</strong> 90 de minute, 10 minute de lumină, 16 ore până la melatonină — punct de plecare, nu constante. Calibrează-le după cronotipul tău.<br><br><strong>Datele tale.</strong> Implicit rămân local în browser. Opțional, te poți conecta cu Google pentru a-ți sincroniza programul între dispozitive și în Google Calendar.",
+    "<strong>Not medical advice.</strong> This protocol is educational. If you have a sleep, respiratory or cardiac condition, talk to your doctor before doing the breathing exercises.<br><br><strong>The numbers are averages.</strong> 90 minutes, 10 minutes of light, 16 hours to melatonin — a starting point, not constants. Calibrate them to your own chronotype.<br><br><strong>Your data.</strong> By default everything stays locally in this browser. Optionally, sign in with Google to sync your schedule across devices and to Google Calendar."
   ],
   footBottomL:["Arhitectura Zilei · construit pentru folosință zilnică","Arhitectura Zilei · built for daily use"],
   footBottomR:["Lumină dimineața · execuție ziua · liniște seara","Light in the morning · execution by day · quiet at night"],
@@ -1885,12 +1918,29 @@ const JOURNAL = [
    ========================================================= */
 const KEY="arhitectura-zilei.v1";
 const DEFAULT={days:{},scene:"",aff:"",counters:{breath:0,viz:0},lang:"ro",theme:"auto",trad:false,dosha:null,
-  sleep:{wake:"07:00",lat:15,audit:{},chrono:null}};
-let S=JSON.parse(JSON.stringify(DEFAULT));
-try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign({},DEFAULT,JSON.parse(raw)); }catch(e){}
-
-if(!S.sleep||typeof S.sleep!=="object") S.sleep={wake:"07:00",lat:15,audit:{},chrono:null};
-if(!S.sleep.audit) S.sleep.audit={};
+  sleep:{wake:"07:00",lat:15,audit:{},chrono:null},
+  schedule:null,
+  meta:{scheduleUpdatedAt:0,prefsUpdatedAt:0},
+  gcal:{calendarId:null,syncedAt:0,syncedCount:0,autoSync:true},
+  cloud:{driveFileId:null,syncedAt:0},
+  accountSub:null};
+function freshState(raw){
+  const base=JSON.parse(JSON.stringify(DEFAULT));
+  if(raw && typeof raw==="object"){
+    Object.keys(raw).forEach(k=>{ if(raw[k]!==undefined) base[k]=raw[k]; });
+  }
+  if(!base.sleep||typeof base.sleep!=="object") base.sleep={wake:"07:00",lat:15,audit:{},chrono:null};
+  if(!base.sleep.audit) base.sleep.audit={};
+  if(!base.days||typeof base.days!=="object") base.days={};
+  if(!base.counters||typeof base.counters!=="object") base.counters={breath:0,viz:0};
+  if(!base.meta||typeof base.meta!=="object") base.meta={scheduleUpdatedAt:0,prefsUpdatedAt:0};
+  if(!base.gcal||typeof base.gcal!=="object") base.gcal={calendarId:null,syncedAt:0,syncedCount:0,autoSync:true};
+  if(!base.cloud||typeof base.cloud!=="object") base.cloud={driveFileId:null,syncedAt:0};
+  base.schedule=window.AZSchedule ? AZSchedule.normalizeSchedule(base.schedule) : base.schedule;
+  return base;
+}
+let S=freshState(null);
+try{ const raw=localStorage.getItem(KEY); if(raw) S=freshState(JSON.parse(raw)); }catch(e){}
 const THEMES=["auto","light","dark"];
 if(THEMES.indexOf(S.theme)<0) S.theme="auto";
 function applyTheme(){
@@ -1898,15 +1948,43 @@ function applyTheme(){
   else document.documentElement.setAttribute("data-theme",S.theme);
 }
 applyTheme();
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function save(domain, silentCloud){
+  const now=Date.now();
+  if(!S.meta) S.meta={scheduleUpdatedAt:0,prefsUpdatedAt:0};
+  if(domain==="schedule") S.meta.scheduleUpdatedAt=now;
+  else if(domain==="day" && S.days && S.days[TODAY]) S.days[TODAY].updatedAt=now;
+  else if(domain==="journal" && S.days && S.days[jDate]) S.days[jDate].updatedAt=now;
+  else if(domain!=="silent") S.meta.prefsUpdatedAt=now;
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
+  if(!silentCloud && domain!=="silent" && window.AZGoogle){
+    AZGoogle.notifyStateChanged(domain==="schedule"?"schedule":"prefs");
+  }
+}
 function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const TODAY=iso(new Date());
 let jDate=TODAY;
 function day(k){ if(!S.days[k]) S.days[k]={done:{},j:{}}; if(!S.days[k].done) S.days[k].done={}; if(!S.days[k].j) S.days[k].j={}; return S.days[k]; }
+function blockForCustomItem(it){
+  if(it.block && it.block!=="personal") return it.block;
+  const w=window.AZSchedule ? AZSchedule.computeBlockWindows(S.schedule) : null;
+  if(w){
+    const h=it.startMin/60; const x=h<w.baseStartH ? h+24 : h;
+    for(const b of BLOCKS){ const bw=w.blocks[b.id]; if(bw && x>=bw.h[0] && x<bw.h[1]) return b.id; }
+  }
+  return "zi";
+}
+function customStepsForBlock(bid){
+  if(!S.schedule || !Array.isArray(S.schedule.items)) return [];
+  return S.schedule.items
+    .filter(it=>it.custom && it.enabled && blockForCustomItem(it)===bid)
+    .sort((a,b)=>a.startMin-b.startMin);
+}
 function visible(b){ return b.steps.map((s,i)=>({s:s,i:i})).filter(x=>S.trad||!x.s.trad); }
-function allSteps(){ return BLOCKS.reduce((a,b)=>a+visible(b).length,0); }
+function allSteps(){
+  return BLOCKS.reduce((a,b)=>a+visible(b).length+customStepsForBlock(b.id).length,0);
+}
 function dayCount(k){ const d=S.days[k]; if(!d||!d.done) return 0; return Object.values(d.done).filter(Boolean).length; }
-function dayPct(k){ return Math.round(Math.min(1,dayCount(k)/allSteps())*100); }
+function dayPct(k){ const tot=allSteps()||1; return Math.round(Math.min(1,dayCount(k)/tot)*100); }
 function streak(){
   let n=0; const d=new Date();
   if(dayPct(iso(d))<40) d.setDate(d.getDate()-1);
@@ -1920,8 +1998,9 @@ function fmt(s){ return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2
 /* =========================================================
    NAVIGARE
    ========================================================= */
-const VIEWS=[["rutina","tabRutina"],["instrumente","tabInstrumente"],["jurnal","tabJurnal"],["progres","tabProgres"],["somn","tabSomn"],["repere","tabRepere"],["traditii","tabTraditii"],["stiinta","tabStiinta"]];
+const VIEWS=[["rutina","tabRutina"],["program","tabProgram"],["instrumente","tabInstrumente"],["jurnal","tabJurnal"],["progres","tabProgres"],["somn","tabSomn"],["repere","tabRepere"],["traditii","tabTraditii"],["stiinta","tabStiinta"]];
 let view="rutina";
+let azEditor=null;
 function buildTabs(){
   const n=$("#tabs"); n.innerHTML="";
   VIEWS.forEach(([id,key])=>{
@@ -1939,6 +2018,7 @@ function setView(v,keepScroll){
   if(v==="progres"){ renderProgress(); renderBackup(); }
   if(v==="jurnal") renderJournal();
   if(v==="repere") renderRepere();
+  if(v==="program" && azEditor) azEditor.render();
   if(!keepScroll) window.scrollTo({top:0,behavior:"instant"});
   updateRead();
 }
@@ -1946,36 +2026,45 @@ function setView(v,keepScroll){
 /* =========================================================
    ARCUL ZILEI
    ========================================================= */
+function liveWindows(){ return window.AZSchedule ? AZSchedule.computeBlockWindows(S.schedule) : null; }
 function hourNow(){ const d=new Date(); return d.getHours()+d.getMinutes()/60; }
 function blockNow(){
-  const h=hourNow(); const x = h<5 ? h+24 : h;
-  for(const b of BLOCKS){ if(x>=b.h[0]&&x<b.h[1]) return b.id; }
+  const w=liveWindows();
+  const base=w?w.baseStartH:5;
+  const h=hourNow(); const x = h<base ? h+24 : h;
+  for(const b of BLOCKS){
+    const bh=(w&&w.blocks[b.id])?w.blocks[b.id].h:b.h;
+    if(x>=bh[0]&&x<bh[1]) return b.id;
+  }
   return "noapte";
 }
 function buildArc(){
+  const w=liveWindows();
+  const base=w?w.baseStartH:5;
   const bar=$("#arcBar"); bar.innerHTML="";
   const track=el("div","arc-track");
   BLOCKS.forEach(b=>{
+    const bw=(w&&w.blocks[b.id])?w.blocks[b.id]:{h:b.h,startLabel:b.time.split(" – ")[0]};
     const s=el("button","seg");
-    s.style.flex="0 0 "+((b.h[1]-b.h[0])/24*100)+"%";
+    s.style.flex="0 0 "+((bw.h[1]-bw.h[0])/24*100)+"%";
     s.style.setProperty("--sc","var(--c-"+b.id+")");
     s.appendChild(el("span","sn",t(b.name)));
-    s.appendChild(el("span","st",b.time.split(" – ")[0]));
+    s.appendChild(el("span","st",bw.startLabel));
     s.onclick=()=>{ selectBlock(b.id); setView("rutina",true); };
     s.dataset.b=b.id;
     track.appendChild(s);
   });
   bar.appendChild(track);
-  const h=hourNow(); const x=h<5?h+24:h;
+  const h=hourNow(); const x=h<base?h+24:h;
   const line=el("div","now-line");
   line.setAttribute("data-label",U("now"));
-  line.style.left=Math.min(99.6,Math.max(.4,(x-5)/24*100))+"%";
+  line.style.left=Math.min(99.6,Math.max(.4,(x-base)/24*100))+"%";
   bar.appendChild(line);
   const nd=new Date();
   const bn=BLOCKS.find(b=>b.id===blockNow());
   $("#arcNote").textContent=U("arcNote",{
     time:String(nd.getHours()).padStart(2,"0")+":"+String(nd.getMinutes()).padStart(2,"0"),
-    block:t(bn.name), span:t(bn.span)
+    block:t(bn.name), span:t(bn.span), start:w?w.baseLabel:"05:00"
   });
   document.querySelectorAll(".seg").forEach(s=>s.setAttribute("aria-current", s.dataset.b===current));
 }
@@ -1985,19 +2074,23 @@ function buildArc(){
    ========================================================= */
 let current=blockNow();
 function renderRail(){
+  const w=liveWindows();
   const r=$("#rail"); r.innerHTML="";
   BLOCKS.forEach((b,i)=>{
     const vis=visible(b);
-    const done=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length;
+    const cust=customStepsForBlock(b.id);
+    const tot=vis.length+cust.length;
+    const done=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length + cust.filter(c=>day(TODAY).done["custom."+c.id]).length;
+    const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
     const btn=el("button","rail-item");
     btn.style.setProperty("--rc","var(--c-"+b.id+")");
     btn.setAttribute("aria-current", b.id===current);
     btn.innerHTML='<span class="rail-idx">'+(i+1)+'</span>';
     const box=el("div");
     box.appendChild(el("div","rail-name",t(b.name)));
-    box.appendChild(el("div","rail-time",b.time+" · "+done+"/"+vis.length));
+    box.appendChild(el("div","rail-time",timeStr+" · "+done+"/"+tot));
     const tr=el("div","rail-bar"), fl=el("div","rail-fill");
-    fl.style.width=(done/vis.length*100)+"%"; tr.appendChild(fl); box.appendChild(tr);
+    fl.style.width=(tot?(done/tot*100):0)+"%"; tr.appendChild(fl); box.appendChild(tr);
     btn.appendChild(box);
     btn.onclick=()=>selectBlock(b.id);
     r.appendChild(btn);
@@ -2010,9 +2103,11 @@ function selectBlock(id){
   renderRail(); renderBlock();
 }
 function renderBlock(){
+  const w=liveWindows();
   const b=BLOCKS.find(x=>x.id===current);
+  const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
   const h=$("#blockHead"); h.innerHTML="";
-  h.appendChild(el("p","eyebrow",b.time+" · "+t(b.span)));
+  h.appendChild(el("p","eyebrow",timeStr+" · "+t(b.span)));
   h.appendChild(el("h2",null,t(b.name)));
   h.appendChild(el("p","tag",t(b.tag)));
   const c=$("#steps"); c.innerHTML="";
@@ -2027,7 +2122,7 @@ function renderBlock(){
     chk.setAttribute("aria-pressed",on);
     chk.setAttribute("aria-label",t(s.t));
     chk.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
-    chk.onclick=()=>{ const d=day(TODAY); d.done[id]=!d.done[id]; save(); renderRail(); renderBlock(); renderStreak(); };
+    chk.onclick=()=>{ const d=day(TODAY); d.done[id]=!d.done[id]; save("day"); renderRail(); renderBlock(); renderStreak(); };
     box.appendChild(chk);
     const body=el("div");
     const top=el("div","step-top");
@@ -2056,6 +2151,31 @@ function renderBlock(){
     box.appendChild(body);
     c.appendChild(box);
   });
+  const cust=customStepsForBlock(b.id);
+  if(cust.length){
+    c.appendChild(el("div","divider",U("customStepTag")));
+    cust.forEach(it=>{
+      const id="custom."+it.id;
+      const on=!!day(TODAY).done[id];
+      const titleTxt=AZSchedule.itemTitle(it,LANG);
+      const descTxt=AZSchedule.itemDesc(it,LANG);
+      const box=el("div","step custom-step"+(on?" done":""));
+      const chk=el("button","check");
+      chk.setAttribute("aria-pressed",on);
+      chk.setAttribute("aria-label",titleTxt);
+      chk.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+      chk.onclick=()=>{ const d=day(TODAY); d.done[id]=!d.done[id]; save("day"); renderRail(); renderBlock(); renderStreak(); };
+      box.appendChild(chk);
+      const body=el("div");
+      const top=el("div","step-top");
+      top.appendChild(el("span","step-title",titleTxt));
+      top.appendChild(el("span","dur",AZSchedule.hm(it.startMin)+" – "+AZSchedule.hm(it.endMin)));
+      body.appendChild(top);
+      if(descTxt) body.appendChild(el("p","step-body",descTxt));
+      box.appendChild(body);
+      c.appendChild(box);
+    });
+  }
 }
 function openTool(tool){
   if(tool==="jurnal"){ setView("jurnal"); return; }
@@ -2066,14 +2186,19 @@ function openTool(tool){
   },60);
 }
 function renderOverview(){
+  const w=liveWindows();
   const g=$("#overview"); g.innerHTML="";
+  const ovN=document.querySelector('[data-t="ovNote"]');
+  if(ovN) ovN.textContent=U("ovNote",{n:allSteps()});
   BLOCKS.forEach(b=>{
+    const timeStr=(w&&w.blocks[b.id])?w.blocks[b.id].time:b.time;
     const c=el("button","ov-card");
     c.style.setProperty("--oc","var(--c-"+b.id+")");
     c.appendChild(el("h3",null,t(b.name)));
-    c.appendChild(el("div","ovt",b.time+" · "+t(b.span)));
+    c.appendChild(el("div","ovt",timeStr+" · "+t(b.span)));
     const ol=el("ol");
     visible(b).forEach(({s})=>ol.appendChild(el("li",null,t(s.t))));
+    customStepsForBlock(b.id).forEach(it=>ol.appendChild(el("li",null,AZSchedule.itemTitle(it,LANG)+" ("+AZSchedule.hm(it.startMin)+")")));
     c.appendChild(ol);
     c.onclick=()=>{ selectBlock(b.id); $("#blockHead").scrollIntoView({behavior:"smooth",block:"start"}); };
     g.appendChild(c);
@@ -2222,7 +2347,7 @@ function renderJournal(){
       const inp = f.type==="area" ? el("textarea") : el("input");
       inp.id="j-"+f.k;
       inp.value = day(jDate).j[f.k]||"";
-      inp.oninput=()=>{ day(jDate).j[f.k]=inp.value; save(); flash(); };
+      inp.oninput=()=>{ day(jDate).j[f.k]=inp.value; save("journal"); flash(); };
       w.appendChild(inp);
       card.appendChild(w);
     });
@@ -2235,7 +2360,7 @@ function renderJournal(){
       w.appendChild(lab);
       const inp=el("textarea"); inp.id="j-reper";
       inp.value=day(jDate).j.reper||"";
-      inp.oninput=()=>{ day(jDate).j.reper=inp.value; save(); flash(); };
+      inp.oninput=()=>{ day(jDate).j.reper=inp.value; save("journal"); flash(); };
       w.appendChild(inp);
       card.appendChild(w);
     }
@@ -2272,20 +2397,22 @@ function renderProgress(){
   const bb=$("#blockBars"); bb.innerHTML="";
   BLOCKS.forEach(b=>{
     const vis=visible(b);
-    const n=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length;
+    const cust=customStepsForBlock(b.id);
+    const tot=vis.length+cust.length;
+    const n=vis.filter(x=>day(TODAY).done[b.id+"."+x.i]).length + cust.filter(c=>day(TODAY).done["custom."+c.id]).length;
     const row=el("div","bar-row");
     row.appendChild(el("span",null,t(b.name)));
     const tr=el("div","bar-track"), fl=el("div","bar-fill");
-    fl.style.width=(n/vis.length*100)+"%";
+    fl.style.width=(tot?(n/tot*100):0)+"%";
     fl.style.background="var(--c-"+b.id+")";
     tr.appendChild(fl); row.appendChild(tr);
-    row.appendChild(el("span","bar-val",n+"/"+vis.length));
+    row.appendChild(el("span","bar-val",n+"/"+tot));
     bb.appendChild(row);
   });
 }
 $("#resetAll").onclick=()=>{
   const b=$("#resetAll");
-  if(b.dataset.armed){ const lang=S.lang, th=S.theme; S=JSON.parse(JSON.stringify(DEFAULT)); S.lang=lang; S.theme=th; save(); location.reload(); }
+  if(b.dataset.armed){ const lang=S.lang, th=S.theme; S=freshState(null); S.lang=lang; S.theme=th; save("silent",true); location.reload(); }
   else { b.dataset.armed="1"; b.textContent=U("resetConfirm"); setTimeout(()=>{delete b.dataset.armed; b.textContent=U("resetAll");},4000); }
 };
 
@@ -2317,9 +2444,9 @@ function toMin(s){ const p=(s||"").split(":"); return p.length===2 ? (+p[0])*60+
 function durTxt(m){ return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"; }
 
 /* --- calculator --- */
-function renderCalc(){
+function renderCalc(shouldSave){
   const wake=toMin($("#slWake").value)||420, lat=parseInt($("#slLat").value,10)||0;
-  S.sleep.wake=$("#slWake").value; S.sleep.lat=lat; save();
+  if(shouldSave===true){ S.sleep.wake=$("#slWake").value; S.sleep.lat=lat; save("prefs"); }
   const box=$("#slBedtimes"); box.innerHTML="";
   [6,5,4,3].forEach(n=>{
     const bed=wake-(n*90)-lat;
@@ -2331,8 +2458,8 @@ function renderCalc(){
   });
   renderHypno();
 }
-$("#slWake").oninput=renderCalc;
-$("#slLat").oninput=renderCalc;
+$("#slWake").oninput=()=>renderCalc(true);
+$("#slLat").oninput=()=>renderCalc(true);
 $("#slNowBtn").onclick=()=>{
   const now=new Date(), start=now.getHours()*60+now.getMinutes()+(parseInt($("#slLat").value,10)||0);
   const box=$("#slBedtimes"); box.innerHTML="";
@@ -2577,7 +2704,7 @@ function renderDiary(){
     const i=el("input"); i.id="sl-"+key; i.type=type;
     for(const a in (attrs||{})) i.setAttribute(a,attrs[a]);
     i.value = x[key]!==undefined ? x[key] : (type==="time"?"":"");
-    i.oninput=()=>{ x[key] = type==="number" ? (parseInt(i.value,10)||0) : i.value; save(); renderDiaryStats(); };
+    i.oninput=()=>{ x[key] = type==="number" ? (parseInt(i.value,10)||0) : i.value; save("day"); renderDiaryStats(); };
     d.appendChild(i); f.appendChild(d);
   };
   mk("slBed","time","b"); mk("slUp","time","w");
@@ -2589,7 +2716,7 @@ function renderDiary(){
   [1,2,3,4,5].forEach(n=>{
     const b=el("button",null,String(n));
     b.setAttribute("aria-pressed",x.q===n);
-    b.onclick=()=>{ x.q=n; save(); renderDiary(); };
+    b.onclick=()=>{ x.q=n; save("day"); renderDiary(); };
     st.appendChild(b);
   });
   d.appendChild(st); f.appendChild(d);
@@ -2706,7 +2833,7 @@ function renderReper(){
   left.appendChild(el("p","task",t(r.today)));
   const acts=el("div","acts");
   const b1=el("button","btn"+(done?"":" primary"),done?"✓ "+U("reperUndo"):U("reperDone"));
-  b1.onclick=()=>{ day(TODAY).rep=!day(TODAY).rep; save(); renderReper(); toast(day(TODAY).rep?U("reperUndo"):""); if(view==="repere") renderWheel(); };
+  b1.onclick=()=>{ day(TODAY).rep=!day(TODAY).rep; save("day"); renderReper(); toast(day(TODAY).rep?U("reperUndo"):""); if(view==="repere") renderWheel(); };
   const b2=el("button","btn ghost",U("reperOpen"));
   b2.onclick=()=>{ openReper(r.k); };
   acts.appendChild(b1); acts.appendChild(b2);
@@ -2860,10 +2987,20 @@ function sesStop(){
    TOAST · BACKUP · SCURTĂTURI
    ========================================================= */
 let toastT=null;
-function toast(msg){
+function toast(msg, undoFn){
   if(!msg) return;
-  const n=$("#toast"); n.textContent=msg; n.classList.add("show");
-  clearTimeout(toastT); toastT=setTimeout(()=>n.classList.remove("show"),2200);
+  const n=$("#toast");
+  n.classList.remove("has-action");
+  if(typeof undoFn==="function"){
+    n.innerHTML='<span class="az-toast-undo"><span></span><button type="button">'+(LANG==="en"?"Undo":"Anulează")+'</button></span>';
+    n.querySelector("span > span").textContent=msg;
+    n.querySelector("button").onclick=()=>{ n.classList.remove("show","has-action"); undoFn(); };
+    n.classList.add("has-action");
+  } else {
+    n.textContent=msg;
+  }
+  n.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>{ n.classList.remove("show","has-action"); }, undoFn?5500:2400);
 }
 function renderBackup(){ $("#backupBox").value=JSON.stringify(S); }
 $("#btnCopy").onclick=async()=>{
@@ -2875,20 +3012,27 @@ $("#btnPaste").onclick=()=>{
   try{
     const o=JSON.parse($("#backupBox").value);
     if(!o || typeof o!=="object" || typeof o.days!=="object") throw 0;
-    S=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),o);
-    save(); LANG=(S.lang==="en")?"en":"ro"; applyTheme(); renderAll(); renderProgress(); renderBackup();
+    delete o.gcal; delete o.cloud; delete o.accountSub;
+    const keepGcal=S.gcal, keepCloud=S.cloud, keepSub=S.accountSub;
+    S=freshState(o);
+    S.gcal=keepGcal; S.cloud=keepCloud; S.accountSub=keepSub;
+    save("schedule"); LANG=(S.lang==="en")?"en":"ro"; applyTheme(); renderAll(); renderProgress(); renderBackup();
     toast(U("imported"));
   }catch(e){ toast(U("importBad")); }
 };
 document.addEventListener("keydown",e=>{
   const a=document.activeElement;
-  if(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+  if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+  if((e.ctrlKey||e.metaKey) && !e.shiftKey && (e.key||"").toLowerCase()==="z"){
+    if(view==="program" && azEditor && azEditor.undo()){ e.preventDefault(); }
+    return;
+  }
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const n=parseInt(e.key,10);
   if(n>=1&&n<=VIEWS.length){ setView(VIEWS[n-1][0]); return; }
   const k=(e.key||"").toLowerCase();
   if(k==="t"){ $("#themeBtn").click(); }
-  else if(k==="l"){ LANG=LANG==="ro"?"en":"ro"; S.lang=LANG; save(); renderAll(); }
+  else if(k==="l"){ LANG=LANG==="ro"?"en":"ro"; S.lang=LANG; save("prefs"); renderAll(); }
   else if(k==="s"){
     if(ses.on){ ses.run?sesPause():sesResume(); }
     else if(view==="instrumente"){ $("#vizPlay").click(); }
@@ -3142,27 +3286,64 @@ function renderAll(){
   renderFooter();
   $("#tradSwitch").setAttribute("aria-pressed",!!S.trad);
   renderStreak();
+  if(azEditor) azEditor.render();
+  if(window.AZGoogle) AZGoogle.renderTopButton($("#azTopAuth"));
   if(view==="jurnal") renderJournal();
   if(view==="progres") renderProgress();
   updateRead();
 }
 $("#tradSwitch").onclick=()=>{
-  S.trad=!S.trad; save();
+  S.trad=!S.trad; save("prefs");
   $("#tradSwitch").setAttribute("aria-pressed",S.trad);
   renderRail(); renderBlock(); renderOverview(); renderStreak();
   if(view==="progres") renderProgress();
 };
 document.querySelectorAll("#lang button").forEach(b=>{
-  b.onclick=()=>{ if(b.dataset.l===LANG) return; LANG=b.dataset.l; S.lang=LANG; save(); renderAll(); };
+  b.onclick=()=>{ if(b.dataset.l===LANG) return; LANG=b.dataset.l; S.lang=LANG; save("prefs"); renderAll(); };
 });
+if($("#azOpenProgBtn")) $("#azOpenProgBtn").onclick=()=>setView("program");
+if($("#azQuickGoogleBtn")) $("#azQuickGoogleBtn").onclick=()=>{ setView("program"); };
 
 /* =========================================================
-   TEXTE PERSISTENTE + INIT
+   TEXTE PERSISTENTE + GOOGLE + EDITOR + INIT
    ========================================================= */
 $("#sceneInput").value=S.scene||"";
-$("#sceneInput").oninput=e=>{ S.scene=e.target.value; save(); renderViz(); };
+$("#sceneInput").oninput=e=>{ S.scene=e.target.value; save("prefs"); renderViz(); };
 $("#affInput").value=S.aff||"";
-$("#affInput").oninput=e=>{ S.aff=e.target.value; save(); };
+$("#affInput").oninput=e=>{ S.aff=e.target.value; save("prefs"); };
+
+if(window.AZGoogle){
+  AZGoogle.init({
+    getState:()=>S,
+    setState:(st,silent)=>{ S=freshState(st); save("silent",true); if(!silent) renderAll(); },
+    getLang:()=>LANG,
+    toast:(m)=>toast(m),
+    onCloudMerged:(merged)=>{
+      S=freshState(merged);
+      $("#sceneInput").value=S.scene||"";
+      $("#affInput").value=S.aff||"";
+      applyTheme();
+      renderAll();
+    }
+  });
+}
+if(window.AZSchedule && $("#azEditorRoot")){
+  azEditor=AZSchedule.mountEditor($("#azEditorRoot"),{
+    googleSlotId:"az-gcal-slot-main",
+    getLang:()=>LANG,
+    getSchedule:()=>S.schedule,
+    setSchedule:(nextSched,reason)=>{
+      S.schedule=nextSched;
+      if(reason==="wake"){ S.sleep.wake=AZSchedule.hm(nextSched.wakeMin); }
+      save("schedule");
+      buildArc(); renderRail(); renderBlock(); renderOverview(); renderStreak();
+      if(view==="somn") renderSleep();
+      if(view==="progres") renderProgress();
+    },
+    toast:(m)=>toast(m),
+    toastUndo:(m,fn)=>toast(m,fn)
+  });
+}
 
 document.documentElement.setAttribute("data-block",current);
 buildPips();
@@ -3170,6 +3351,58 @@ renderAll();
 setView("rutina");
 </script>
 
-
+<!-- PWA: Service Worker + Install app button (Android/Chrome + iPhone/Safari) -->
+<style>
+#az-pwa-bar{position:fixed;right:16px;bottom:16px;z-index:999;display:flex;align-items:center;gap:8px}
+#az-pwa-btn{background:#181429;color:#F7F4EA;border:1px solid rgba(201,162,39,.55);border-radius:999px;padding:10px 16px;font:600 13px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:8px}
+#az-pwa-btn:hover{background:#C9A227;color:#0D0B16;border-color:#C9A227}
+#az-pwa-modal{position:fixed;inset:0;background:rgba(13,11,22,.72);display:grid;place-items:center;z-index:9999;padding:16px}
+#az-pwa-modal[hidden]{display:none}
+#az-pwa-dlg{background:#181429;color:#F7F4EA;border:1px solid rgba(201,162,39,.4);border-radius:14px;max-width:420px;width:100%;padding:22px;position:relative;font:400 14px/1.6 system-ui,-apple-system,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#az-pwa-dlg h3{margin:0 0 10px;font-size:17px;color:#E8CB6E}
+#az-pwa-dlg p{margin:0}
+#az-pwa-x{position:absolute;top:10px;right:12px;background:none;border:none;color:#B8B2C8;font-size:22px;cursor:pointer}
+</style>
+<div id="az-pwa-bar">
+  <button type="button" id="az-pwa-btn" aria-label="Install Arhitectura Zilei app">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    <span>Install app</span>
+  </button>
+</div>
+<div id="az-pwa-modal" hidden>
+  <div id="az-pwa-dlg" role="dialog" aria-modal="true" aria-label="Install Arhitectura Zilei">
+    <button type="button" id="az-pwa-x" aria-label="Close" onclick="document.getElementById('az-pwa-modal').hidden=true">×</button>
+    <h3>Install Arhitectura Zilei on your phone</h3>
+    <p><strong>iPhone / Safari:</strong> tap <strong>Share (↑)</strong> at the bottom → <strong>Add to Home Screen</strong> → <strong>Add</strong>.<br><br><strong>Android / Chrome / Edge:</strong> tap the <strong>⋮</strong> menu → <strong>Install app</strong> (works offline too).</p>
+  </div>
+</div>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
+  }
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var bar = document.getElementById('az-pwa-bar');
+  if (standalone && bar) { bar.style.display = 'none'; document.body.classList.remove('az-has-pwa'); return; }
+  if (bar) document.body.classList.add('az-has-pwa');
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  var btn = document.getElementById('az-pwa-btn');
+  if (btn) {
+    btn.addEventListener('click', function(){
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function(r){
+          if (r && r.outcome === 'accepted' && bar) { bar.style.display = 'none'; document.body.classList.remove('az-has-pwa'); }
+          deferred = null;
+        });
+      } else {
+        var m = document.getElementById('az-pwa-modal');
+        if (m) m.hidden = false;
+      }
+    });
+  }
+})();
+</script>
 
 </body></html>

@@ -1,0 +1,1243 @@
+/* =========================================================
+   Arhitectura Zilei — Logare Google, Sincronizare Calendar
+   și Editor Vizual Interactiv al Programului (v2.0.0)
+   ========================================================= */
+
+:root {
+  --c-personal: #2C7A57;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-personal: #4FC98D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --c-personal: #4FC98D;
+  color-scheme: dark;
+}
+#view-program .hero h1 {
+  max-width: 28ch;
+}
+
+/* ---------- Fix suprapunere #upBtn / #az-pwa-bar / .toast ---------- */
+body.az-has-pwa #upBtn {
+  bottom: 68px;
+}
+body.az-has-pwa .toast {
+  bottom: 74px;
+}
+
+/* ---------- Topbar ajustări pentru 9 file + Google Auth ---------- */
+.topbar .topbar-in {
+  gap: 10px;
+}
+.topbar .tabs {
+  position: relative;
+}
+.topbar .tab {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.topbar .tools-right {
+  gap: 8px;
+  padding-left: 10px;
+}
+
+/* ---------- Buton Google tip Bricolando (oficial + accesibil) ---------- */
+.az-gbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 9px 18px;
+  background: #ffffff;
+  border: 1px solid #747775;
+  border-radius: 10px;
+  color: #1F1F1F;
+  font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .18s ease, box-shadow .18s ease, border-color .18s ease;
+  white-space: nowrap;
+}
+.az-gbtn:hover {
+  background: #F8FAFD;
+  border-color: #1F1F1F;
+  color: #1F1F1F;
+}
+.az-gbtn:active {
+  background: #EEF1F5;
+}
+.az-gbtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #1F1F1F;
+}
+.az-gbtn:disabled {
+  opacity: .58;
+  cursor: default;
+}
+.az-gbtn svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.az-gbtn.full {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Pilulă compactă Google în bara de sus */
+.az-top-auth {
+  position: relative;
+  flex: 0 0 auto;
+}
+.az-top-gbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #747775;
+  color: #1F1F1F;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+.az-top-gbtn:hover {
+  background: #F8FAFD;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.az-top-gbtn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  display: block;
+}
+.az-top-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 2px 10px 2px 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  max-width: 150px;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.az-top-user:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.az-top-user img,
+.az-avatar-fb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+.az-avatar-fb {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+.az-top-user .az-uname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.az-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: 0 0 auto;
+}
+.az-status-dot.warn {
+  background: #E4A342;
+}
+.az-status-dot.off {
+  background: var(--ink-3);
+}
+
+/* ---------- Modal cont Google & setări ---------- */
+.az-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(13, 11, 22, .62);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.az-modal-bg[hidden] {
+  display: none;
+}
+.az-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+}
+.az-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  font-size: 22px;
+  line-height: 1;
+}
+.az-modal-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.az-modal h3 {
+  font-size: 22px;
+  margin: 0 28px 8px 0;
+}
+.az-modal p.az-mlead {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+.az-mcard {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  margin: 12px 0;
+}
+.az-mprofile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.az-mprofile img,
+.az-mprofile .az-avatar-fb {
+  width: 44px;
+  height: 44px;
+  font-size: 17px;
+}
+.az-mprofile .az-mp-name {
+  font-weight: 600;
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+.az-mprofile .az-mp-mail {
+  font-size: 13px;
+  color: var(--ink-3);
+  word-break: break-all;
+}
+.az-mrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.az-mbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.az-mnotice {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.az-mnotice.warn {
+  border-left-color: #B0761B;
+  background: color-mix(in oklab, #B0761B 10%, transparent);
+}
+.az-mnotice.err {
+  border-left-color: #BE3A3A;
+  background: color-mix(in oklab, #BE3A3A 10%, transparent);
+}
+.az-mfoot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-3);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Bandă Google Calendar în editor & Rutină ---------- */
+.az-cta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  margin: 0 0 18px;
+  border-radius: var(--radius, 14px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.az-cta-strip .az-cta-txt b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.az-cta-strip .az-cta-txt span {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.az-cta-strip .az-cta-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.az-sync-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius, 14px);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.az-sync-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.az-sync-title {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 4px 0 4px;
+}
+.az-sync-sub {
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+.az-sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.az-sync-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.az-sync-progress {
+  margin-top: 12px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.az-sync-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  width: 0;
+  transition: width .2s ease;
+}
+.az-toggle-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.az-toggle-inline input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ---------- Bara de control a editorului de program ---------- */
+.az-ed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 14px);
+  margin-bottom: 16px;
+}
+.az-ed-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.az-wake-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+}
+.az-wake-box label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.az-wake-box input[type="time"] {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  width: auto;
+}
+.az-nudge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.az-nudge:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.az-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--ground);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.az-mode-pill[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.az-mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Comutator mobil Listă / Cronologie */
+.az-mob-switch {
+  display: none;
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.az-mob-switch button {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.az-mob-switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .1);
+}
+
+/* ---------- Layout 2 coloane al editorului ---------- */
+.az-ed-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.98fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* ---------- Cronologia verticală interactivă ---------- */
+.az-tl-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 14px);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.az-tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  flex-wrap: wrap;
+}
+.az-tl-head b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.az-tl-scroll {
+  position: relative;
+  max-height: 740px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface);
+  scroll-behavior: auto;
+}
+.az-tl-canvas {
+  position: relative;
+  min-height: 1200px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.az-tl-hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+.az-tl-hour span {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  padding: 0 4px;
+  background: var(--surface);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.az-tl-half {
+  position: absolute;
+  left: 56px;
+  right: 8px;
+  border-top: 1px dashed color-mix(in oklab, var(--line) 55%, transparent);
+  pointer-events: none;
+}
+.az-tl-now {
+  position: absolute;
+  left: 52px;
+  right: 6px;
+  height: 2px;
+  background: #BE3A3A;
+  z-index: 6;
+  pointer-events: none;
+}
+.az-tl-now::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #BE3A3A;
+}
+.az-tl-slots {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 58px;
+  right: 10px;
+}
+
+/* Bloc activitate în cronologie */
+.az-ev {
+  position: absolute;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--ev-c, var(--accent)) 14%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--ev-c, var(--accent)) 42%, var(--line));
+  border-left: 3.5px solid var(--ev-c, var(--accent));
+  padding: 4px 8px 4px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: visible;
+  z-index: 2;
+  transition: box-shadow .15s ease, opacity .15s ease;
+  box-sizing: border-box;
+}
+.az-ev.editable {
+  cursor: grab;
+}
+.az-ev.editable:hover {
+  z-index: 5;
+  box-shadow: 0 6px 18px -6px rgba(26, 23, 48, .28);
+}
+.az-ev.selected {
+  z-index: 7;
+  box-shadow: 0 0 0 2px var(--ev-c, var(--accent)), 0 8px 22px -6px rgba(26, 23, 48, .3);
+}
+.az-ev.dragging {
+  z-index: 15;
+  cursor: grabbing;
+  opacity: .94;
+  box-shadow: 0 12px 28px -6px rgba(26, 23, 48, .38);
+  transition: none;
+}
+.az-ev.disabled {
+  opacity: .42;
+  border-style: dashed;
+  background: var(--ground);
+}
+.az-ev.disabled .az-ev-title {
+  text-decoration: line-through;
+}
+.az-ev-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.az-ev-chk {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ev-c, var(--accent));
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.az-ev-txt {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+}
+.az-ev-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.az-ev-time {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.az-ev.tall .az-ev-txt {
+  flex-direction: column;
+  gap: 1px;
+}
+.az-ev-acts {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity .15s;
+}
+.az-ev:hover .az-ev-acts,
+.az-ev:focus-within .az-ev-acts,
+.az-ev.selected .az-ev-acts {
+  opacity: 1;
+  pointer-events: auto;
+}
+.az-ev-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1;
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+}
+.az-ev-mini:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.az-ev-mini.del:hover {
+  color: #BE3A3A;
+}
+
+/* Mânere sus/jos pentru redimensionarea începutului și sfârșitului */
+.az-h {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 10px;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.az-h-top {
+  top: -5px;
+}
+.az-h-bot {
+  bottom: -5px;
+}
+.az-h::after {
+  content: "";
+  width: 28px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--ev-c, var(--accent));
+  opacity: 0;
+  transition: opacity .15s, transform .15s;
+}
+.az-ev.editable:hover .az-h::after,
+.az-ev.selected .az-h::after,
+.az-ev.dragging .az-h::after {
+  opacity: .85;
+}
+.az-h:hover::after {
+  opacity: 1;
+  transform: scaleX(1.25);
+}
+
+/* HUD flotant cu ora live în timpul tragerii */
+.az-drag-hud {
+  position: fixed;
+  z-index: 1300;
+  pointer-events: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--ground);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .32);
+  white-space: nowrap;
+}
+.az-drag-hud[hidden] {
+  display: none;
+}
+
+/* ---------- Panoul din dreapta: formular + listă cu bife ---------- */
+.az-side-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 14px);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.az-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.az-side-head h3 {
+  font-size: 18px;
+}
+.az-filter-pills {
+  display: inline-flex;
+  gap: 4px;
+}
+.az-filter-pills button {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+}
+.az-filter-pills button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+
+/* Formular inline Adaugă / Editează activitate */
+.az-form {
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--ground);
+  border: 1px solid var(--accent);
+}
+.az-form[hidden] {
+  display: none;
+}
+.az-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.az-form-head b {
+  font-size: 14.5px;
+}
+.az-fg {
+  margin-bottom: 10px;
+}
+.az-fg label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.az-fg input[type="text"],
+.az-fg input[type="time"],
+.az-fg select,
+.az-fg textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.az-fg textarea {
+  min-height: 62px;
+  resize: vertical;
+  line-height: 1.45;
+}
+.az-time-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.az-time-ctl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.az-time-ctl input[type="time"] {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  padding: 7px 8px;
+  font-size: 13.5px;
+}
+.az-days-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.az-day-btn {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.az-day-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+.az-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.az-presets button {
+  font-size: 11px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.az-colors-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.az-col-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.az-col-btn i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cc);
+}
+.az-col-btn[aria-pressed="true"] {
+  border-color: var(--cc);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--cc);
+}
+.az-form-acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* Lista cronologică cu bife */
+.az-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.az-litem {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ev-c, var(--accent));
+  transition: border-color .15s, opacity .15s;
+}
+.az-litem.selected {
+  border-color: var(--ev-c, var(--accent));
+  background: color-mix(in oklab, var(--ev-c, var(--accent)) 8%, var(--surface));
+}
+.az-litem.disabled {
+  opacity: .52;
+  border-style: dashed;
+}
+.az-litem.disabled .az-ltit {
+  text-decoration: line-through;
+}
+.az-lchk-wrap {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+.az-lchk-wrap input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ev-c, var(--accent));
+  cursor: pointer;
+}
+.az-lbody {
+  min-width: 0;
+}
+.az-ltit {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  cursor: pointer;
+}
+.az-ltimes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+.az-ltimes input[type="time"] {
+  width: auto;
+  padding: 3px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+.az-ltag {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.az-lacts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.az-lbtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.az-lbtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.az-lbtn.del:hover {
+  border-color: #BE3A3A;
+  color: #BE3A3A;
+}
+
+.az-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.az-empty .az-empty-acts {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* Toast cu buton Anulează (Undo) */
+.az-toast-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.az-toast-undo button {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.toast.has-action {
+  pointer-events: auto;
+}
+
+/* Activități personalizate afișate și în Rutină */
+.step.custom-step {
+  border-left: 3px solid var(--c-personal);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .az-ed-grid {
+    grid-template-columns: 1fr;
+  }
+  .az-mob-switch {
+    display: grid;
+  }
+  .az-ed-grid[data-mob="list"] .az-tl-card {
+    display: none;
+  }
+  .az-ed-grid[data-mob="timeline"] .az-side-card {
+    display: none;
+  }
+  /* Pe mobil evităm scroll-ul dublu în cronologie */
+  .az-tl-scroll {
+    max-height: none;
+    overflow-y: visible;
+  }
+  .az-list {
+    max-height: none;
+    overflow-y: visible;
+  }
+  /* Pe touch: mânerele se activează pe blocul selectat ca să nu blocheze scroll-ul */
+  .az-ev .az-h {
+    pointer-events: none;
+  }
+  .az-ev.selected .az-h {
+    pointer-events: auto;
+    height: 18px;
+  }
+  .az-ev.selected .az-h-top {
+    top: -12px;
+  }
+  .az-ev.selected .az-h-bot {
+    bottom: -12px;
+  }
+  .az-lchk-wrap {
+    width: 38px;
+    height: 38px;
+  }
+  .az-litem {
+    grid-template-columns: 38px 1fr auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar .wrap {
+    padding: 0 12px;
+  }
+  .topbar .topbar-in {
+    gap: 6px;
+  }
+  .topbar .brand {
+    gap: 6px;
+  }
+  .topbar .brand b {
+    font-size: 15px;
+  }
+  .topbar .tools-right {
+    gap: 5px;
+  }
+  .topbar .iconbtn {
+    width: 30px;
+    height: 30px;
+  }
+  .topbar .lang a {
+    padding: 3px 7px;
+  }
+  .topbar .streak .lab {
+    display: none;
+  }
+  .topbar .az-top-gbtn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .topbar .az-top-gbtn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .topbar .az-top-user {
+    height: 30px;
+    max-width: 108px;
+    padding: 2px 7px 2px 2px;
+  }
+  .az-ev-txt {
+    flex-direction: column;
+    gap: 0;
+  }
+  .az-ev-title {
+    font-size: 11.5px;
+  }
+  .az-ev-time {
+    font-size: 9.5px;
+  }
+  .tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    padding-right: 18px;
+  }
+  .az-ed-bar {
+    padding: 12px;
+  }
+  .az-sync-card {
+    padding: 16px;
+  }
+  .az-time-pair {
+    grid-template-columns: 1fr;
+  }
+  .az-lbtn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Calendar standalone topbar responsive */
+.top-in {
+  flex-wrap: nowrap;
+}
+@media (max-width: 620px) {
+  .top-in {
+    height: auto !important;
+    padding: 10px 0;
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+  .top nav {
+    margin-left: auto;
+    gap: 8px !important;
+  }
+}
