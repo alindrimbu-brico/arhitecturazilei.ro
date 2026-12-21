@@ -1109,6 +1109,29 @@ body.az-has-pwa .toast {
 }
 
 /* ---------- Responsive ---------- */
+body .toast {
+  z-index: 1350;
+}
+
+@media (pointer: coarse) {
+  .az-ev .az-h {
+    pointer-events: none;
+  }
+  .az-ev.editable.selected {
+    touch-action: none;
+  }
+  .az-ev.selected .az-h {
+    pointer-events: auto;
+    height: 18px;
+  }
+  .az-ev.selected .az-h-top {
+    top: -12px;
+  }
+  .az-ev.selected .az-h-bot {
+    bottom: -12px;
+  }
+}
+
 @media (max-width: 960px) {
   .az-ed-grid {
     grid-template-columns: 1fr;
@@ -1131,9 +1154,12 @@ body.az-has-pwa .toast {
     max-height: none;
     overflow-y: visible;
   }
-  /* Pe touch: mânerele se activează pe blocul selectat ca să nu blocheze scroll-ul */
+  /* Pe touch: mânerele + corpul se activează pe blocul selectat ca să nu blocheze scroll-ul */
   .az-ev .az-h {
     pointer-events: none;
+  }
+  .az-ev.editable.selected {
+    touch-action: none;
   }
   .az-ev.selected .az-h {
     pointer-events: auto;

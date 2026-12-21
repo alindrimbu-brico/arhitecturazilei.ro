@@ -61,6 +61,18 @@
       "Google nu permite logarea din browserul integrat al aplicațiilor (Facebook, Instagram, TikTok). Deschide arhitecturazilei.ro în Chrome sau Safari pentru a te conecta cu Google. Până atunci poți personaliza programul și descărca fișierul .ics.",
       "Google blocks sign-in inside in-app browsers (Facebook, Instagram, TikTok). Open arhitecturazilei.ro in Chrome or Safari to sign in with Google. You can still customize your schedule and download the .ics file."
     ],
+    iosStandaloneWarn: [
+      "Pe iPhone/iPad, aplicația instalată pe ecranul principal izolează sesiunile Google. Deschide arhitecturazilei.ro în Safari ca să te conectezi cu Google și să legi calendarul; până atunci poți personaliza programul și descărca fișierul .ics.",
+      "On iPhone/iPad, home-screen web apps isolate Google login sessions. Open arhitecturazilei.ro in Safari to sign in with Google and link your calendar; meanwhile you can customize your schedule and download the .ics file."
+    ],
+    errRedirectState: [
+      "Sesiunea de redirecționare Google nu a putut fi verificată (browserul a golit starea temporară). Încearcă din nou într-o filă normală Chrome sau Safari.",
+      "The Google redirect session could not be verified (the browser cleared temporary state). Please try again in a normal Chrome or Safari tab."
+    ],
+    cloudExpired: [
+      "Sesiunea Google Drive a expirat · apasă «Sincronizează acum» pentru reconectare",
+      "Google Drive session expired · click 'Sync now' to reconnect"
+    ],
     offlineWarn: [
       "Ești offline. Programul și bifele rămân salvate local și se vor sincroniza când revii online.",
       "You are offline. Your schedule and checkmarks stay saved locally and will sync once you are back online."
@@ -218,7 +230,15 @@
     if (host && host.toast) host.toast(msg);
   }
 
-  /* ---------- OAuth Redirect fallback (pentru iOS standalone / popup blocat) ---------- */
+  /* ---------- OAuth Redirect fallback (pentru popup blocat) ---------- */
+  function normalizedRedirectUri() {
+    var p = global.location.pathname || "/";
+    if (p === "/en" || p === "/en/" || p === "/en/index.html") return global.location.origin + "/en/";
+    if (p === "/calendar" || p === "/calendar/" || p === "/calendar/index.html") return global.location.origin + "/calendar/";
+    if (p === "/index.html") return global.location.origin + "/index.html";
+    return global.location.origin + "/";
+  }
+
   function startRedirectOAuth(scopeStr, intent) {
     var cid = getClientId();
     if (!cid) return;
@@ -228,7 +248,7 @@
     try {
       global.sessionStorage.setItem(STATE_KEY, st);
     } catch (e) {}
-    var redirectUri = global.location.origin + global.location.pathname;
+    var redirectUri = normalizedRedirectUri();
     var params = new URLSearchParams({
       client_id: cid,
       redirect_uri: redirectUri,
@@ -236,7 +256,7 @@
       scope: scopeStr,
       include_granted_scopes: "true",
       state: st,
-      prompt: session.profile ? "select_account" : "select_account"
+      prompt: "select_account"
     });
     if (session.profile && session.profile.email) {
       params.set("login_hint", session.profile.email);
@@ -254,10 +274,10 @@
     // Ștergem imediat tokenul din bara de adresă
     try { global.history.replaceState(null, "", global.location.pathname + global.location.search); } catch (e) {}
 
-    var st = params.get("state");
-    if (!expected || st !== expected) return null;
     var err = params.get("error");
     if (err) return { error: err };
+    var st = params.get("state");
+    if (!expected || st !== expected) return { error: "state_mismatch" };
     var tok = params.get("access_token");
     var exp = parseInt(params.get("expires_in") || "3500", 10);
     var sc = params.get("scope") || "";
@@ -286,9 +306,10 @@
       return;
     }
 
-    // Pe iOS standalone popup-urile pierd window.opener -> redirect curat
+    // Pe iOS standalone SFSafariViewController izolează storage-ul -> informăm clar să deschidă în Safari
     if (isIosStandalone()) {
-      startRedirectOAuth(scopeStr, intent);
+      session.lastError = tr("iosStandaloneWarn", L);
+      openModal();
       return;
     }
 
@@ -341,12 +362,31 @@
     }
   }
 
+  function cleanAccountState(oldSt, sub) {
+    return {
+      days: {},
+      scene: "",
+      aff: "",
+      counters: { breath: 0, viz: 0 },
+      lang: (oldSt && oldSt.lang) || getLang(),
+      theme: (oldSt && oldSt.theme) || "auto",
+      trad: false,
+      dosha: null,
+      sleep: { wake: "07:00", lat: 15, audit: {}, chrono: null },
+      schedule: global.AZSchedule ? global.AZSchedule.normalizeSchedule(null) : null,
+      meta: { scheduleUpdatedAt: 0, prefsUpdatedAt: 0 },
+      gcal: { calendarId: null, syncedAt: 0, syncedCount: 0, autoSync: true, updatedAt: 0, sub: sub },
+      cloud: { driveFileId: null, syncedAt: 0, sub: sub },
+      accountSub: sub
+    };
+  }
+
   async function handleTokenReceived(resp, intent, onSuccess) {
     var L = getLang();
     session.accessToken = resp.access_token;
     session.expiresAt = Date.now() + Math.max(300, (parseInt(resp.expires_in, 10) || 3500)) * 1000;
-    var granted = parseScopeSet(resp.scope);
-    Object.keys(granted).forEach(function (k) { session.scopes[k] = true; });
+    // Înlocuim setul de scopuri (nu acumulăm scopuri revocate)
+    session.scopes = parseScopeSet(resp.scope);
     persistSession();
 
     // 1. Citim profilul utilizatorului
@@ -363,19 +403,25 @@
         };
         persistSession();
 
-        // Izolare strictă pe sub la schimbarea contului Google
+        // Izolare strictă pe sub la schimbarea contului Google (ZERO scurgere între conturi!)
         if (host && host.getState) {
           var st = host.getState();
-          if (st.accountSub && st.accountSub !== info.sub) {
-            st.gcal = { calendarId: null, syncedAt: 0, syncedCount: 0, autoSync: true, sub: info.sub };
-            st.cloud = { driveFileId: null, syncedAt: 0, sub: info.sub };
+          var switchedAccount = (st.accountSub && st.accountSub !== info.sub) || (prevSub && prevSub !== info.sub);
+          if (switchedAccount) {
+            session.pulledCloudThisSession = false;
+            session.dirtyCloud = false;
+            session.dirtyCal = false;
+            st = cleanAccountState(st, info.sub);
+            host.setState(st, true);
+            if (host.onCloudMerged) host.onCloudMerged(st);
+          } else {
+            st.accountSub = info.sub;
+            if (!st.gcal) st.gcal = { calendarId: null, syncedAt: 0, syncedCount: 0, autoSync: true, updatedAt: 0, sub: info.sub };
+            if (!st.cloud) st.cloud = { driveFileId: null, syncedAt: 0, sub: info.sub };
+            st.gcal.sub = info.sub;
+            st.cloud.sub = info.sub;
+            host.setState(st, true);
           }
-          st.accountSub = info.sub;
-          if (!st.gcal) st.gcal = { calendarId: null, syncedAt: 0, syncedCount: 0, autoSync: true, sub: info.sub };
-          if (!st.cloud) st.cloud = { driveFileId: null, syncedAt: 0, sub: info.sub };
-          st.gcal.sub = info.sub;
-          st.cloud.sub = info.sub;
-          host.setState(st, true);
         }
 
         if (!prevSub || prevSub !== info.sub) {
@@ -390,7 +436,7 @@
 
     // 2. Pull Google Drive appDataFolder ÎNAINTE de orice operațiune Calendar (previne calendare duplicate)
     if (hasLiveToken("https://www.googleapis.com/auth/drive.appdata") && !session.pulledCloudThisSession) {
-      await pullCloudState(true);
+      await pullCloudState(intent !== "cloud_sync");
     }
 
     if (typeof onSuccess === "function") {
@@ -457,50 +503,105 @@
   }
 
   /* ---------- Google Drive appDataFolder (sincronizare cross-device privată) ---------- */
+  function mergeOneDay(ld, cd) {
+    if (!ld) return JSON.parse(JSON.stringify(cd));
+    if (!cd) return JSON.parse(JSON.stringify(ld));
+    var cloudNewer = (cd.updatedAt || 0) > (ld.updatedAt || 0);
+    var res = JSON.parse(JSON.stringify(cloudNewer ? cd : ld));
+    var older = cloudNewer ? ld : cd;
+    // Păstrăm bifele din ambele dispozitive dacă nu sunt explicit false în cel mai nou
+    res.done = Object.assign({}, older.done || {}, res.done || {});
+    // Păstrăm câmpurile de jurnal ne-goale din celălalt dispozitiv dacă în cel nou lipsesc
+    var rj = Object.assign({}, res.j || {});
+    var oj = older.j || {};
+    Object.keys(oj).forEach(function (k) {
+      if (oj[k] && (!rj[k] || !String(rj[k]).trim())) rj[k] = oj[k];
+    });
+    res.j = rj;
+    // Jurnal de somn: păstrăm dacă lipsește în varianta mai nouă
+    if (!res.sl && older.sl) res.sl = JSON.parse(JSON.stringify(older.sl));
+    // Reperul zilei
+    if (typeof res.rep === "undefined" && typeof older.rep !== "undefined") res.rep = older.rep;
+    res.updatedAt = Math.max(ld.updatedAt || 0, cd.updatedAt || 0);
+    return res;
+  }
+
   function mergeDomainStates(localSt, cloudSt) {
     if (!cloudSt || typeof cloudSt !== "object") return localSt;
     var out = JSON.parse(JSON.stringify(localSt));
     var lMeta = out.meta || {};
     var cMeta = cloudSt.meta || {};
 
-    // 1. Zile & jurnal: merge per-zi după updatedAt; bifele pe zile fără timestamp se păstrează
+    // 1. Zile & jurnal: merge granular per-zi (fără pierderi când ambele dispozitive au editat azi)
     out.days = out.days || {};
     var cDays = cloudSt.days || {};
     Object.keys(cDays).forEach(function (dk) {
-      var cd = cDays[dk];
-      var ld = out.days[dk];
-      if (!ld) {
-        out.days[dk] = cd;
-      } else if ((cd.updatedAt || 0) > (ld.updatedAt || 0)) {
-        out.days[dk] = cd;
-      }
+      out.days[dk] = mergeOneDay(out.days[dk], cDays[dk]);
     });
 
-    // 2. Program personalizat: câștigă scheduleUpdatedAt mai nou
+    // 2. Contoare practici (breath / viz): maximul dintre dispozitive (nu se resetează niciodată la 0!)
+    var lc = out.counters || { breath: 0, viz: 0 };
+    var cc = cloudSt.counters || { breath: 0, viz: 0 };
+    out.counters = {
+      breath: Math.max(Number(lc.breath) || 0, Number(cc.breath) || 0),
+      viz: Math.max(Number(lc.viz) || 0, Number(cc.viz) || 0)
+    };
+
+    // 3. Program personalizat: câștigă scheduleUpdatedAt mai nou
     if (cloudSt.schedule && (cMeta.scheduleUpdatedAt || 0) > (lMeta.scheduleUpdatedAt || 0)) {
       out.schedule = global.AZSchedule.normalizeSchedule(cloudSt.schedule);
       lMeta.scheduleUpdatedAt = cMeta.scheduleUpdatedAt;
     }
 
-    // 3. Calendar ID: preluăm ID-ul existent din cloud dacă local lipsește (evită calendare duplicate!)
-    if (cloudSt.gcal && cloudSt.gcal.calendarId && (!out.gcal || !out.gcal.calendarId)) {
+    // 4. Calendar ID: respectă deconectarea explicită (gcal.updatedAt), altfel preia ID-ul din cloud
+    var lGcalUpd = (out.gcal && out.gcal.updatedAt) || 0;
+    var cGcalUpd = (cloudSt.gcal && cloudSt.gcal.updatedAt) || 0;
+    if (cloudSt.gcal && cGcalUpd > lGcalUpd) {
+      out.gcal = Object.assign({ autoSync: true }, out.gcal || {}, {
+        calendarId: cloudSt.gcal.calendarId || null,
+        syncedAt: cloudSt.gcal.syncedAt || 0,
+        syncedCount: cloudSt.gcal.syncedCount || 0,
+        updatedAt: cGcalUpd,
+        sub: out.accountSub
+      });
+    } else if (cloudSt.gcal && cloudSt.gcal.calendarId && (!out.gcal || (!out.gcal.calendarId && !lGcalUpd))) {
       out.gcal = Object.assign({ autoSync: true }, out.gcal || {}, {
         calendarId: cloudSt.gcal.calendarId,
         syncedAt: cloudSt.gcal.syncedAt || 0,
         syncedCount: cloudSt.gcal.syncedCount || 0,
+        updatedAt: cGcalUpd || Date.now(),
         sub: out.accountSub
       });
     }
 
-    // 4. Scenă, declarații, somn, preferințe: câștigă prefsUpdatedAt mai nou
-    if ((cMeta.prefsUpdatedAt || 0) > (lMeta.prefsUpdatedAt || 0)) {
-      if (typeof cloudSt.scene === "string") out.scene = cloudSt.scene;
-      if (typeof cloudSt.aff === "string") out.aff = cloudSt.aff;
-      if (cloudSt.sleep && typeof cloudSt.sleep === "object") out.sleep = cloudSt.sleep;
-      if (typeof cloudSt.trad === "boolean") out.trad = cloudSt.trad;
-      if (cloudSt.dosha) out.dosha = cloudSt.dosha;
-      lMeta.prefsUpdatedAt = cMeta.prefsUpdatedAt;
+    // 5. Scenă, declarații, somn, preferințe: nu suprascriem conținut ne-gol din cloud cu câmpuri goale locale!
+    var cloudPrefsNewer = (cMeta.prefsUpdatedAt || 0) > (lMeta.prefsUpdatedAt || 0);
+    if (typeof cloudSt.scene === "string" && (cloudPrefsNewer || (!out.scene && cloudSt.scene))) {
+      out.scene = cloudSt.scene;
     }
+    if (typeof cloudSt.aff === "string" && (cloudPrefsNewer || (!out.aff && cloudSt.aff))) {
+      out.aff = cloudSt.aff;
+    }
+    if (cloudSt.dosha && (cloudPrefsNewer || !out.dosha)) {
+      out.dosha = JSON.parse(JSON.stringify(cloudSt.dosha));
+    }
+    if (typeof cloudSt.trad === "boolean" && cloudPrefsNewer) {
+      out.trad = cloudSt.trad;
+    }
+    if (cloudSt.sleep && typeof cloudSt.sleep === "object") {
+      out.sleep = out.sleep && typeof out.sleep === "object" ? out.sleep : { wake: "07:00", lat: 15, audit: {}, chrono: null };
+      if (cloudPrefsNewer) {
+        if (cloudSt.sleep.wake) out.sleep.wake = cloudSt.sleep.wake;
+        if (typeof cloudSt.sleep.lat === "number") out.sleep.lat = cloudSt.sleep.lat;
+      }
+      if (cloudSt.sleep.chrono && (cloudPrefsNewer || !out.sleep.chrono)) {
+        out.sleep.chrono = cloudSt.sleep.chrono;
+      }
+      var lAudit = out.sleep.audit || {};
+      var cAudit = cloudSt.sleep.audit || {};
+      out.sleep.audit = cloudPrefsNewer ? Object.assign({}, lAudit, cAudit) : Object.assign({}, cAudit, lAudit);
+    }
+    if (cloudPrefsNewer) lMeta.prefsUpdatedAt = cMeta.prefsUpdatedAt;
 
     out.meta = lMeta;
     return out;
@@ -514,15 +615,17 @@
       var list = await apiFetch(
         "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q + "&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc"
       );
-      session.pulledCloudThisSession = true;
       var files = (list && list.files) || [];
       var st = host.getState();
       if (!st.cloud) st.cloud = {};
 
       if (files.length) {
         var fileId = files[0].id;
-        st.cloud.driveFileId = fileId;
         var cloudData = await apiFetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media");
+        // Re-citim starea curentă după await ca să nu pierdem editări din timpul descărcării
+        st = host.getState();
+        if (!st.cloud) st.cloud = {};
+        st.cloud.driveFileId = fileId;
         if (cloudData && typeof cloudData === "object") {
           var merged = mergeDomainStates(st, cloudData);
           merged.cloud = Object.assign(merged.cloud || {}, {
@@ -533,10 +636,11 @@
           host.setState(merged, true);
           if (host.onCloudMerged) host.onCloudMerged(merged);
         }
-        // Dacă local avea modificări mai noi, împingem merge-ul înapoi în Drive
-        await pushCloudState(true);
+        session.pulledCloudThisSession = true;
+        await pushCloudState(true, true);
       } else {
-        await pushCloudState(true);
+        session.pulledCloudThisSession = true;
+        await pushCloudState(true, true);
       }
       session.dirtyCloud = false;
       if (!silent) toast(tr("toastCloudDone", getLang()));
@@ -551,10 +655,15 @@
     }
   }
 
-  async function pushCloudState(silent) {
+  async function pushCloudState(silent, skipPrePull) {
     if (!host || !hasLiveToken("https://www.googleapis.com/auth/drive.appdata") || !navigator.onLine) {
       session.dirtyCloud = true;
       return false;
+    }
+    // Nu suprascriem niciodată Drive-ul fără să fi tras mai întâi starea curentă din cloud în această sesiune
+    if (!skipPrePull && !session.pulledCloudThisSession) {
+      var pulled = await pullCloudState(silent);
+      return pulled;
     }
     var st = host.getState();
     var fileName = global.AZ_CONFIG.appDataFile;
@@ -567,12 +676,21 @@
         if (list && list.files && list.files.length) fileId = list.files[0].id;
       }
       if (fileId) {
-        await apiFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json; charset=UTF-8" },
-          body: payload
-        });
-      } else {
+        try {
+          await apiFetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: payload
+          });
+        } catch (patchErr) {
+          if (patchErr && (patchErr.status === 404 || patchErr.status === 410)) {
+            fileId = null;
+          } else {
+            throw patchErr;
+          }
+        }
+      }
+      if (!fileId) {
         var boundary = "az_boundary_" + Date.now();
         var meta = JSON.stringify({ name: fileName, parents: ["appDataFolder"] });
         var multipart =
@@ -588,11 +706,13 @@
         });
         fileId = created && created.id;
       }
-      if (!st.cloud) st.cloud = {};
-      st.cloud.driveFileId = fileId || st.cloud.driveFileId;
-      st.cloud.syncedAt = Date.now();
-      st.cloud.sub = session.profile ? session.profile.sub : st.accountSub;
-      host.setState(st, true);
+      // Recitim starea curentă după await ca să nu suprascriem câmpuri actualizate între timp (ex. gcal.syncedAt)
+      var latest = host.getState();
+      if (!latest.cloud) latest.cloud = {};
+      latest.cloud.driveFileId = fileId || latest.cloud.driveFileId;
+      latest.cloud.syncedAt = Date.now();
+      latest.cloud.sub = session.profile ? session.profile.sub : latest.accountSub;
+      host.setState(latest, true);
       session.dirtyCloud = false;
       if (!silent) toast(tr("toastCloudDone", getLang()));
       refreshAllUI();
@@ -633,12 +753,15 @@
         timeZone: tz
       })
     });
+    st = host.getState();
+    if (!st.gcal) st.gcal = { autoSync: true };
     st.gcal.calendarId = created.id;
+    st.gcal.updatedAt = Date.now();
     st.gcal.sub = session.profile ? session.profile.sub : st.accountSub;
     host.setState(st, true);
     // Salvăm imediat calendarId în Drive appDataFolder ca al doilea dispozitiv să îl refolosească
     if (hasLiveToken("https://www.googleapis.com/auth/drive.appdata")) {
-      pushCloudState(true);
+      await pushCloudState(true);
     }
     return created.id;
   }
@@ -670,11 +793,17 @@
       if (!it.enabled) return;
       var startDate = S.nextMatchingDate(today, it.days);
       var rrule = it.days.length === 7 ? "RRULE:FREQ=DAILY" : ("RRULE:FREQ=WEEKLY;BYDAY=" + it.days.join(","));
+      var startIso = S.rfc3339Local(startDate, it.startMin);
+      var endIso = S.rfc3339Local(startDate, it.endMin);
+      if (new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+        var dur = Math.max(5, it.endMin - it.startMin);
+        endIso = S.rfc3339Local(startDate, Math.min(1439, it.startMin + 60 + dur));
+      }
       var bodyCore = {
         summary: S.itemTitle(it, lang),
         description: S.itemDesc(it, lang),
-        start: { dateTime: S.rfc3339Local(startDate, it.startMin), timeZone: tz },
-        end: { dateTime: S.rfc3339Local(startDate, it.endMin), timeZone: tz },
+        start: { dateTime: startIso, timeZone: tz },
+        end: { dateTime: endIso, timeZone: tz },
         recurrence: [rrule],
         transparency: "transparent",
         reminders: {
@@ -729,10 +858,17 @@
   async function runPool(tasks, limit, onStep) {
     var idx = 0;
     var done = 0;
+    var aborted = false;
     async function worker() {
-      while (idx < tasks.length) {
+      while (!aborted && idx < tasks.length) {
         var cur = idx++;
-        await tasks[cur]();
+        try {
+          await tasks[cur]();
+        } catch (err) {
+          aborted = true;
+          throw err;
+        }
+        if (aborted) return;
         done++;
         if (onStep) onStep(done, tasks.length);
       }
@@ -745,7 +881,10 @@
 
   async function syncToGoogleCalendar(silent) {
     var L = getLang();
-    if (session.syncing) return;
+    if (session.syncing) {
+      session.resyncQueued = true;
+      return;
+    }
     if (!host) return;
     var st = host.getState();
     var sc = global.AZSchedule.normalizeSchedule(st.schedule);
@@ -771,6 +910,7 @@
     }
 
     session.syncing = true;
+    session.resyncQueued = false;
     session.lastError = "";
     session.progressCur = 0;
     session.progressTot = 1;
@@ -782,6 +922,7 @@
         await pullCloudState(true);
         st = host.getState();
         sc = global.AZSchedule.normalizeSchedule(st.schedule);
+        activeItems = sc.items.filter(function (x) { return x.enabled; });
       }
 
       var calId = await ensureSecondaryCalendar();
@@ -830,7 +971,10 @@
       });
       extraToDelete.forEach(function (evId) {
         ops.push(function () {
-          return apiFetch(baseUrl + "/" + encodeURIComponent(evId), { method: "DELETE" });
+          return apiFetch(baseUrl + "/" + encodeURIComponent(evId), { method: "DELETE" }).catch(function (err) {
+            if (err && (err.status === 404 || err.status === 410)) return null;
+            throw err;
+          });
         });
       });
 
@@ -847,15 +991,18 @@
       if (!st.gcal) st.gcal = { autoSync: true };
       st.gcal.calendarId = calId;
       st.gcal.syncedAt = Date.now();
+      st.gcal.updatedAt = Date.now();
       st.gcal.syncedCount = activeItems.length;
       st.gcal.sub = session.profile ? session.profile.sub : st.accountSub;
       host.setState(st, true);
-      session.dirtyCal = false;
+      if (!session.resyncQueued) session.dirtyCal = false;
       if (!silent) toast(tr("toastCalSynced", L, { n: activeItems.length }));
     } catch (e) {
       if (e && e.status === 401) {
         session.lastError = tr("expiredBadge", L);
-      } else if (e && e.status === 403 && /insufficientPermissions|forbidden/i.test(e.reason || e.message || "")) {
+      } else if (e && e.status === 403 && /insufficient|forbidden/i.test(e.reason || e.message || "")) {
+        delete session.scopes[global.AZ_CONFIG.scopeCalendar];
+        persistSession();
         session.lastError = tr("errScopeDenied", L);
       } else {
         session.lastError = tr("errApi", L);
@@ -864,7 +1011,12 @@
       if (!silent) toast(session.lastError);
     } finally {
       session.syncing = false;
+      var rerun = !!session.resyncQueued;
+      session.resyncQueued = false;
       refreshAllUI();
+      if (rerun && hasLiveToken(global.AZ_CONFIG.scopeCalendar)) {
+        setTimeout(function () { syncToGoogleCalendar(true); }, 250);
+      }
     }
   }
 
@@ -872,21 +1024,28 @@
     var L = getLang();
     var st = host.getState();
     var calId = st.gcal && st.gcal.calendarId;
+    if (deleteRemote && calId && !hasLiveToken(global.AZ_CONFIG.scopeCalendar)) {
+      var scopes = global.AZ_CONFIG.scopesSignIn + " " + global.AZ_CONFIG.scopeCalendar;
+      requestOAuthToken(scopes, "delete_cal", function () { disconnectCalendar(true); });
+      return;
+    }
     if (deleteRemote && calId && hasLiveToken(global.AZ_CONFIG.scopeCalendar)) {
       try {
         await apiFetch("https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calId), { method: "DELETE" });
         toast(tr("toastCalDeleted", L));
       } catch (e) {
-        toast(tr("toastCalUnlinked", L));
+        if (e && (e.status === 404 || e.status === 410)) toast(tr("toastCalDeleted", L));
+        else toast(tr("toastCalUnlinked", L));
       }
     } else {
       toast(tr("toastCalUnlinked", L));
     }
-    st.gcal = { calendarId: null, syncedAt: 0, syncedCount: 0, autoSync: true, sub: st.accountSub };
+    st = host.getState();
+    st.gcal = { calendarId: null, syncedAt: 0, syncedCount: 0, autoSync: true, updatedAt: Date.now(), sub: st.accountSub };
     session.showDisconnectChoice = false;
     session.dirtyCal = false;
     host.setState(st, true);
-    if (hasLiveToken("https://www.googleapis.com/auth/drive.appdata")) pushCloudState(true);
+    if (hasLiveToken("https://www.googleapis.com/auth/drive.appdata")) await pushCloudState(true);
     refreshAllUI();
   }
 
@@ -894,7 +1053,7 @@
     requestOAuthToken(global.AZ_CONFIG.scopesSignIn, "login");
   }
 
-  function signOut() {
+  function signOut(silent) {
     clearTimeout(syncDebounceT);
     clearTimeout(cloudDebounceT);
     var tok = session.accessToken;
@@ -903,6 +1062,7 @@
     session.scopes = {};
     session.profile = null;
     session.pulledCloudThisSession = false;
+    session.resyncQueued = false;
     session.lastError = "";
     session.showDisconnectChoice = false;
     persistSession();
@@ -912,7 +1072,7 @@
       }
     } catch (e) {}
     closeModal();
-    toast(tr("toastLoggedOut", getLang()));
+    if (!silent) toast(tr("toastLoggedOut", getLang()));
     refreshAllUI();
   }
 
@@ -920,12 +1080,14 @@
   function notifyStateChanged(kind) {
     if (!host) return;
     var st = host.getState();
-    if (session.profile && hasLiveToken("https://www.googleapis.com/auth/drive.appdata")) {
+    if (session.profile) {
       session.dirtyCloud = true;
-      clearTimeout(cloudDebounceT);
-      cloudDebounceT = setTimeout(function () { pushCloudState(true); }, 2500);
+      if (hasLiveToken("https://www.googleapis.com/auth/drive.appdata")) {
+        clearTimeout(cloudDebounceT);
+        cloudDebounceT = setTimeout(function () { pushCloudState(true); }, 2500);
+      }
     }
-    if (kind === "schedule" && st.gcal && st.gcal.calendarId) {
+    if (kind === "schedule" && session.profile && st.gcal && st.gcal.calendarId) {
       session.dirtyCal = true;
       if (st.gcal.autoSync !== false && hasLiveToken(global.AZ_CONFIG.scopeCalendar)) {
         clearTimeout(syncDebounceT);
@@ -989,7 +1151,7 @@
     var L = (args && args.lang) || getLang();
     var st = host ? host.getState() : {};
     var gcal = st.gcal || {};
-    var linked = !!gcal.calendarId;
+    var linked = !!(session.profile && gcal.calendarId);
     var activeCount = args && typeof args.activeCount === "number" ? args.activeCount : 0;
 
     container.innerHTML = "";
@@ -1253,17 +1415,21 @@
       var cRow = document.createElement("div");
       cRow.className = "az-mrow";
       cRow.style.marginTop = "0";
+      var cLive = hasLiveToken("https://www.googleapis.com/auth/drive.appdata");
       var cBadge = document.createElement("span");
       cBadge.className = "az-mbadge";
-      cBadge.innerHTML = '<i class="az-status-dot' + (session.dirtyCloud ? " warn" : "") + '"></i><span>' +
-        (cloud.syncedAt ? tr("cloudSynced", L, { t: fmtTimeShort(cloud.syncedAt) }) : tr("cloudNotSynced", L)) + "</span>";
+      cBadge.innerHTML = '<i class="az-status-dot' + (session.dirtyCloud || !cLive ? " warn" : "") + '"></i><span>' +
+        (!cLive ? tr("cloudExpired", L) : (cloud.syncedAt ? tr("cloudSynced", L, { t: fmtTimeShort(cloud.syncedAt) }) : tr("cloudNotSynced", L))) + "</span>";
       var bCloud = document.createElement("button");
       bCloud.type = "button";
       bCloud.className = "btn";
       bCloud.textContent = tr("syncCloudNow", L);
       bCloud.onclick = function () {
         if (!hasLiveToken("https://www.googleapis.com/auth/drive.appdata")) {
-          requestOAuthToken(global.AZ_CONFIG.scopesSignIn, "login", function () { pullCloudState(false); });
+          // handleTokenReceived trage deja automat din Drive dacă !pulledCloudThisSession
+          requestOAuthToken(global.AZ_CONFIG.scopesSignIn, "cloud_sync", function () {
+            if (session.pulledCloudThisSession) pullCloudState(false);
+          });
         } else {
           pullCloudState(false);
         }
@@ -1309,11 +1475,12 @@
       dlg.appendChild(er);
     }
 
+    var langQs = L === "en" ? "?lang=en" : "";
     var foot = document.createElement("div");
     foot.className = "az-mfoot";
     foot.innerHTML =
-      '<a href="' + global.AZ_CONFIG.privacyUrl + '">' + tr("privacyLink", L) + "</a>" +
-      '<a href="' + global.AZ_CONFIG.termsUrl + '">' + tr("termsLink", L) + "</a>";
+      '<a href="' + global.AZ_CONFIG.privacyUrl + langQs + '">' + tr("privacyLink", L) + "</a>" +
+      '<a href="' + global.AZ_CONFIG.termsUrl + langQs + '">' + tr("termsLink", L) + "</a>";
     dlg.appendChild(foot);
 
     bg.appendChild(dlg);
@@ -1343,12 +1510,17 @@
     host = hostApi;
     loadPersistedSession();
 
-    // Verificăm dacă revenim dintr-un redirect OAuth (iOS standalone / popup blocat)
+    // Verificăm dacă revenim dintr-un redirect OAuth (popup blocat)
     var redir = consumeRedirectHash();
     if (redir && redir.access_token) {
       handleTokenReceived(redir, redir.intent);
+    } else if (redir && redir.error === "state_mismatch") {
+      session.lastError = tr("errRedirectState", getLang());
     } else if (redir && redir.error) {
       session.lastError = tr("errCancelled", getLang());
+    } else if (session.profile && hasLiveToken("https://www.googleapis.com/auth/drive.appdata") && !session.pulledCloudThisSession && navigator.onLine) {
+      // Pull automat la refresh dacă sesiunea e activă, ca editările locale să nu suprascrie Drive-ul
+      pullCloudState(true);
     }
 
     global.addEventListener("online", function () {

@@ -1,4 +1,4 @@
-const CACHE = 'arhitectura-zilei-pwa-v3';
+const CACHE = 'arhitectura-zilei-pwa-v4';
 const PRECACHE = [
   '/',
   '/index.html',

@@ -561,11 +561,14 @@
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
   function doy(d) {
-    return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
   }
   function rfc3339Local(dateObj, mins) {
     var m = clamp(Math.round(mins), 0, MAX_MIN);
-    var local = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), Math.floor(m / 60), m % 60, 0);
+    var targetH = Math.floor(m / 60);
+    var targetM = m % 60;
+    var local = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), targetH, targetM, 0);
+    // Protecție pentru ora inexistentă la trecerea la ora de vară (spring-forward DST)
     var offMin = -local.getTimezoneOffset();
     var sign = offMin >= 0 ? "+" : "-";
     var abs = Math.abs(offMin);
@@ -886,11 +889,11 @@
         var dMin = Math.round((dy / PX_PER_MIN) / step) * step;
 
         if (kind === "move") {
-          var ns = clamp(origStart + dMin, 0, MAX_MIN - dur);
+          var ns = clamp(origStart + dMin, minHour * 60, MAX_MIN - dur);
           curStart = ns;
           curEnd = ns + dur;
         } else if (kind === "top") {
-          curStart = clamp(origStart + dMin, 0, origEnd - MIN_DUR);
+          curStart = clamp(origStart + dMin, minHour * 60, origEnd - MIN_DUR);
           curEnd = origEnd;
         } else if (kind === "bot") {
           curStart = origStart;
@@ -1025,6 +1028,7 @@
 
       function applyWakeChange(newMin) {
         var clamped = clamp(newMin, 0, 1200);
+        if (clamped === sc.wakeMin) return;
         var next = state.shiftAllOnWake ? shiftWake(sc, clamped) : Object.assign(deepClone(sc), { wakeMin: clamped });
         commitSched(next, true, "wake");
         if (opts.toast) opts.toast(tr("toastShifted", L, { t: hm(clamped) }));
@@ -1329,20 +1333,31 @@
           startDrag(e, it, "move", evEl, tlScroll, minHour);
         });
 
-        // Suport complet din tastatură pe blocul focalizat
+        // Suport complet din tastatură pe blocul focalizat (fără bubbling de pe butoanele interne!)
         evEl.addEventListener("keydown", function (e) {
+          if (e.target !== evEl) return;
           if (!state.editMode) return;
           var step = e.shiftKey ? 15 : 5;
+          var d = Math.max(MIN_DUR, it.endMin - it.startMin);
           if (e.key === "ArrowUp") {
             e.preventDefault();
+            state.refocusId = it.id;
             if (e.altKey) updateItemTime(it.id, it.startMin, it.endMin - step, true);
-            else updateItemTime(it.id, it.startMin - step, it.endMin - step, true);
+            else {
+              var nsU = clamp(it.startMin - step, minHour * 60, MAX_MIN - d);
+              updateItemTime(it.id, nsU, nsU + d, true);
+            }
           } else if (e.key === "ArrowDown") {
             e.preventDefault();
+            state.refocusId = it.id;
             if (e.altKey) updateItemTime(it.id, it.startMin, it.endMin + step, true);
-            else updateItemTime(it.id, it.startMin + step, it.endMin + step, true);
+            else {
+              var nsD = clamp(it.startMin + step, minHour * 60, MAX_MIN - d);
+              updateItemTime(it.id, nsD, nsD + d, true);
+            }
           } else if (e.key === " ") {
             e.preventDefault();
+            state.refocusId = it.id;
             toggleItem(it.id);
           } else if (e.key === "Enter") {
             e.preventDefault();
@@ -1446,7 +1461,7 @@
           var tit = document.createElement("div");
           tit.className = "az-ltit";
           tit.textContent = titleTxt;
-          tit.onclick = function () { openEditForm(it); };
+          tit.onclick = function () { if (!state.editMode) return; openEditForm(it); };
           body.appendChild(tit);
 
           var times = document.createElement("div");
@@ -1525,6 +1540,14 @@
         state.scrolledOnce = true;
         var initY = Math.max(0, TOP_PAD + (sc.wakeMin - 20 - minHour * 60) * PX_PER_MIN);
         tlScroll.scrollTop = initY;
+      }
+
+      // Refocalizăm blocul după editarea din tastatură
+      if (state.refocusId) {
+        var rfId = state.refocusId;
+        state.refocusId = null;
+        var rfEl = slots.querySelector('.az-ev[data-id="' + rfId.replace(/"/g, '\\"') + '"]');
+        if (rfEl) rfEl.focus();
       }
 
       // Notifică modulul Google să randeze bara de sincronizare în slot

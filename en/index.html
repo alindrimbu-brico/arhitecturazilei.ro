@@ -869,10 +869,10 @@ kbd{
 
     <div class="sec-title"><h2 data-t="backupTitle">Backup</h2><span class="line"></span></div>
     <div class="card backup">
-      <p style="font-size:14.5px;color:var(--ink-2);max-width:70ch" data-t="backupNote">Everything you have checked and written lives only in this browser. Copy the text below and keep it somewhere — it is the only safety net if you change phones or clear the browser's data. To restore, paste the text back into the box and press import.</p>
+      <p style="font-size:14.5px;color:var(--ink-2);max-width:70ch" data-t="backupNote">By default, your data stays locally in this browser. You can either sign in with Google for automatic private Google Drive sync, or use the manual backup below. To restore manually, paste the text back into the box and press import.</p>
       <div class="viz-bar" style="margin-top:14px">
-        <button class="btn" id="btnCopy"></button>
-        <button class="btn ghost" id="btnPaste"></button>
+        <button class="btn" id="btnCopy" data-t="backupCopy">Copy the data</button>
+        <button class="btn ghost" id="btnPaste" data-t="backupImport">Import from the box</button>
       </div>
       <textarea id="backupBox" style="margin-top:14px" spellcheck="false"></textarea>
     </div>
@@ -1044,7 +1044,7 @@ kbd{
       </div>
     </div>
     <div class="foot-bottom">
-      <span><span data-t="footBottomL">Arhitectura Zilei · built for daily use</span> · <a href="/calendar/">Calendar</a> · <a href="/confidentialitate/">Privacy</a> · <a href="/termeni/">Terms</a></span>
+      <span><span data-t="footBottomL">Arhitectura Zilei · built for daily use</span> · <a href="/calendar/">Calendar</a> · <a href="/confidentialitate/?lang=en">Privacy</a> · <a href="/termeni/?lang=en">Terms</a></span>
       <span data-th="keysHint">Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> tabs · <kbd>S</kbd> timer · <kbd>T</kbd> theme · <kbd>L</kbd> language</span>
     </div>
   </div>
@@ -1154,7 +1154,7 @@ const UI = {
   sesDone:["Sesiune încheiată. Mai rămâne jurnalul.","Session complete. The journal is what remains."],
   sesOpenJournal:["Deschide jurnalul","Open the journal"],
   backupTitle:["Copie de siguranță","Backup"],
-  backupNote:["Tot ce ai bifat și scris trăiește doar în browserul acesta. Copiază textul de mai jos și păstrează-l undeva — e singura plasă de siguranță dacă schimbi telefonul sau golești datele browserului. Ca să restaurezi, lipești textul înapoi în casetă și apeși importă.","Everything you have checked and written lives only in this browser. Copy the text below and keep it somewhere — it is the only safety net if you change phones or clear the browser's data. To restore, paste the text back into the box and press import."],
+  backupNote:["Implicit, datele tale rămân local în browser. Poți fie să te conectezi cu Google pentru sincronizare automată în spațiul privat Google Drive, fie să folosești copia manuală de mai jos. Ca să restaurezi manual, lipești textul înapoi în casetă și apeși importă.","By default, your data stays locally in this browser. You can either sign in with Google for automatic private Google Drive sync, or use the manual backup below. To restore manually, paste the text back into the box and press import."],
   backupCopy:["Copiază datele","Copy the data"], backupImport:["Importă din casetă","Import from the box"],
   copied:["Copiat în clipboard","Copied to the clipboard"],
   imported:["Date importate","Data imported"],
@@ -1954,9 +1954,9 @@ function save(domain, silentCloud){
   if(domain==="schedule") S.meta.scheduleUpdatedAt=now;
   else if(domain==="day" && S.days && S.days[TODAY]) S.days[TODAY].updatedAt=now;
   else if(domain==="journal" && S.days && S.days[jDate]) S.days[jDate].updatedAt=now;
-  else if(domain!=="silent") S.meta.prefsUpdatedAt=now;
+  else if(domain!=="silent" && domain!=="ui") S.meta.prefsUpdatedAt=now;
   try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
-  if(!silentCloud && domain!=="silent" && window.AZGoogle){
+  if(!silentCloud && domain!=="silent" && domain!=="ui" && window.AZGoogle){
     AZGoogle.notifyStateChanged(domain==="schedule"?"schedule":"prefs");
   }
 }
@@ -1980,10 +1980,22 @@ function customStepsForBlock(bid){
     .sort((a,b)=>a.startMin-b.startMin);
 }
 function visible(b){ return b.steps.map((s,i)=>({s:s,i:i})).filter(x=>S.trad||!x.s.trad); }
+function activeStepKeys(){
+  const set={};
+  BLOCKS.forEach(b=>{
+    visible(b).forEach(x=>{ set[b.id+"."+x.i]=true; });
+    customStepsForBlock(b.id).forEach(it=>{ set["custom."+it.id]=true; });
+  });
+  return set;
+}
 function allSteps(){
   return BLOCKS.reduce((a,b)=>a+visible(b).length+customStepsForBlock(b.id).length,0);
 }
-function dayCount(k){ const d=S.days[k]; if(!d||!d.done) return 0; return Object.values(d.done).filter(Boolean).length; }
+function dayCount(k){
+  const d=S.days[k]; if(!d||!d.done) return 0;
+  const valid=activeStepKeys();
+  return Object.keys(d.done).filter(key=>d.done[key] && valid[key]).length;
+}
 function dayPct(k){ const tot=allSteps()||1; return Math.round(Math.min(1,dayCount(k)/tot)*100); }
 function streak(){
   let n=0; const d=new Date();
@@ -2412,7 +2424,12 @@ function renderProgress(){
 }
 $("#resetAll").onclick=()=>{
   const b=$("#resetAll");
-  if(b.dataset.armed){ const lang=S.lang, th=S.theme; S=freshState(null); S.lang=lang; S.theme=th; save("silent",true); location.reload(); }
+  if(b.dataset.armed){
+    const lang=S.lang, th=S.theme;
+    if(window.AZGoogle) AZGoogle.signOut(true);
+    try{ localStorage.removeItem("az-google-profile.v1"); localStorage.removeItem("az-cal-lang"); sessionStorage.removeItem("az-google-session.v1"); }catch(e){}
+    S=freshState(null); S.lang=lang; S.theme=th; save("silent",true); location.reload();
+  }
   else { b.dataset.armed="1"; b.textContent=U("resetConfirm"); setTimeout(()=>{delete b.dataset.armed; b.textContent=U("resetAll");},4000); }
 };
 
@@ -2817,7 +2834,7 @@ function renderSleep(){
    ========================================================= */
 const STEP_REP={};
 REPERE.forEach(r=>r.where.forEach(w=>{ if(!STEP_REP[w[0]]) STEP_REP[w[0]]=r.k; }));
-function doy(d){ return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5); }
+function doy(d){ return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5); }
 function reperFor(key){ return REPERE[doy(new Date(key+"T12:00:00"))%REPERE.length]; }
 function reperCounts(){
   const c={};
@@ -3016,6 +3033,9 @@ $("#btnPaste").onclick=()=>{
     const keepGcal=S.gcal, keepCloud=S.cloud, keepSub=S.accountSub;
     S=freshState(o);
     S.gcal=keepGcal; S.cloud=keepCloud; S.accountSub=keepSub;
+    S.meta.prefsUpdatedAt=Date.now();
+    $("#sceneInput").value=S.scene||"";
+    $("#affInput").value=S.aff||"";
     save("schedule"); LANG=(S.lang==="en")?"en":"ro"; applyTheme(); renderAll(); renderProgress(); renderBackup();
     toast(U("imported"));
   }catch(e){ toast(U("importBad")); }
@@ -3032,7 +3052,7 @@ document.addEventListener("keydown",e=>{
   if(n>=1&&n<=VIEWS.length){ setView(VIEWS[n-1][0]); return; }
   const k=(e.key||"").toLowerCase();
   if(k==="t"){ $("#themeBtn").click(); }
-  else if(k==="l"){ LANG=LANG==="ro"?"en":"ro"; S.lang=LANG; save("prefs"); renderAll(); }
+  else if(k==="l"){ LANG=LANG==="ro"?"en":"ro"; S.lang=LANG; save("ui"); renderAll(); }
   else if(k==="s"){
     if(ses.on){ ses.run?sesPause():sesResume(); }
     else if(view==="instrumente"){ $("#vizPlay").click(); }
@@ -3245,7 +3265,7 @@ function renderTheme(){
 }
 $("#themeBtn").onclick=()=>{
   S.theme=THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];
-  save(); applyTheme(); renderTheme();
+  save("ui"); applyTheme(); renderTheme();
 };
 function applyStatic(){
   renderTheme();
@@ -3260,6 +3280,11 @@ function applyStatic(){
   $("#dNext").setAttribute("aria-label",LANG==="ro"?"Ziua următoare":"Next day");
   document.documentElement.lang = LANG==="ro" ? "ro" : "en";
   document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===LANG));
+  document.querySelectorAll("#lang a").forEach(a=>{
+    const isEn = (a.getAttribute("hreflang")==="en");
+    if((isEn && LANG==="en") || (!isEn && LANG==="ro")) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
 }
 function renderAll(){
   applyStatic();
@@ -3334,7 +3359,7 @@ if(window.AZSchedule && $("#azEditorRoot")){
     getSchedule:()=>S.schedule,
     setSchedule:(nextSched,reason)=>{
       S.schedule=nextSched;
-      if(reason==="wake"){ S.sleep.wake=AZSchedule.hm(nextSched.wakeMin); }
+      if(reason==="wake"){ S.sleep.wake=AZSchedule.hm(nextSched.wakeMin); S.meta.prefsUpdatedAt=Date.now(); }
       save("schedule");
       buildArc(); renderRail(); renderBlock(); renderOverview(); renderStreak();
       if(view==="somn") renderSleep();

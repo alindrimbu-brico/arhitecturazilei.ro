@@ -142,7 +142,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-fa
     document.querySelectorAll("#langSw button").forEach(function(btn){ btn.setAttribute("aria-pressed", btn.dataset.l === l ? "true" : "false"); });
   }
   document.querySelectorAll("#langSw button").forEach(function(btn){ btn.onclick = function(){ setL(btn.dataset.l); }; });
-  if ((navigator.language || "").slice(0,2) === "en" && document.referrer.indexOf("/en") >= 0) setL("en");
+  var qLang = new URLSearchParams(location.search).get("lang");
+  if (qLang === "en" || qLang === "ro") setL(qLang);
+  else if (document.referrer.indexOf("/en") >= 0 || (navigator.language || "").slice(0,2) === "en") setL("en");
 })();
 </script>
 </body>

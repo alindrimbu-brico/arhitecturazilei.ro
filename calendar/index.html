@@ -104,7 +104,7 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
 <body>
 
 <div class="top"><div class="wrap top-in">
-  <span class="dot"></span><b><a href="/" style="color:inherit;text-decoration:none">Arhitectura Zilei</a></b>
+  <span class="dot"></span><b><a href="/" id="brandHome" style="color:inherit;text-decoration:none">Arhitectura Zilei</a></b>
   <nav>
     <a href="/" id="navHome">Rutina</a>
     <div id="azTopAuth" class="az-top-auth"></div>
@@ -129,7 +129,7 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
 
   <footer>
     <span id="f1"></span>
-    <span><a href="/">arhitecturazilei.ro</a> · <a href="/confidentialitate/">Confidențialitate</a> · <a href="/termeni/">Termeni</a></span>
+    <span><a href="/" id="fHome">arhitecturazilei.ro</a> · <a href="/confidentialitate/" id="fPriv">Confidențialitate</a> · <a href="/termeni/" id="fTerms">Termeni</a></span>
   </footer>
 </main>
 <div class="toast" id="toast"></div>
@@ -168,8 +168,9 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   let S = loadState();
   if (S.theme === "dark" || S.theme === "light") document.documentElement.setAttribute("data-theme", S.theme);
 
-  let LANG = S.lang === "en" ? "en" : ((navigator.language || "ro").slice(0,2) === "en" ? "en" : "ro");
+  let LANG = (S.lang === "ro" || S.lang === "en") ? S.lang : ((navigator.language || "ro").slice(0,2) === "en" ? "en" : "ro");
   try { const sl = localStorage.getItem("az-cal-lang"); if (sl === "ro" || sl === "en") LANG = sl; } catch(e){}
+  if ((document.referrer || "").indexOf("/en") >= 0 && !localStorage.getItem("az-cal-lang")) LANG = "en";
   const L = () => LANG === "en" ? 1 : 0;
 
   function saveState(st, silentCloud){
@@ -236,6 +237,14 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
     const navH = document.getElementById("navHome");
     navH.textContent = LANG === "en" ? "Routine" : "Rutina";
     navH.href = LANG === "en" ? "/en/" : "/";
+    const bH = document.getElementById("brandHome");
+    if (bH) bH.href = LANG === "en" ? "/en/" : "/";
+    const fH = document.getElementById("fHome");
+    if (fH) fH.href = LANG === "en" ? "/en/" : "/";
+    const fP = document.getElementById("fPriv");
+    if (fP) { fP.textContent = LANG === "en" ? "Privacy" : "Confidențialitate"; fP.href = LANG === "en" ? "/confidentialitate/?lang=en" : "/confidentialitate/"; }
+    const fT = document.getElementById("fTerms");
+    if (fT) { fT.textContent = LANG === "en" ? "Terms" : "Termeni"; fT.href = LANG === "en" ? "/termeni/?lang=en" : "/termeni/"; }
     document.getElementById("watch").innerHTML = WATCH[LANG];
     const im = document.getElementById("import");
     im.innerHTML = "";

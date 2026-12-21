@@ -56,7 +56,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-fa
       <h2>1. Scop educațional</h2>
       <p>Arhitectura Zilei (arhitecturazilei.ro) este un instrument gratuit de organizare personală și educație circadiană, realizat de Reverb Digital (SC Kalki Drim Magazin SRL). Conținutul nu reprezintă sfat medical, diagnostic sau tratament. Dacă ai afecțiuni de somn, respiratorii sau cardiovasculare, consultă medicul înainte de exercițiile de respirație sau modificările programului de somn.</p>
       <h2>2. Personalizarea programului și integrarea Google</h2>
-      <p>Utilizatorul își poate personaliza orele, activitățile și sincronizarea cu propriul cont Google Calendar. Aplicația creează un calendar separat („Arhitectura Zilei”) fără a interveni asupra calendarului principal. Funcționarea sincronizării depinde de disponibilitatea serviciilor Google și de permisiunile acordate de utilizator.</p>
+      <p>Utilizatorul își poate personaliza orele, activitățile și sincronizarea opțională cu propriul cont Google: starea aplicației (program, bife, jurnal) în spațiul privat Google Drive (<code>drive.appdata</code>) și evenimentele rutinei într-un calendar secundar separat Google Calendar („Arhitectura Zilei”, <code>calendar.app.created</code>), fără a interveni asupra calendarului principal. Funcționarea sincronizării depinde de disponibilitatea serviciilor Google și de permisiunile acordate de utilizator.</p>
       <h2>3. Confidențialitate</h2>
       <p>Prelucrarea datelor este descrisă integral în <a href="/confidentialitate/">Politica de confidențialitate</a>.</p>
       <h2>4. Contact</h2>
@@ -71,7 +71,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-fa
       <h2>1. Educational purpose</h2>
       <p>Arhitectura Zilei (arhitecturazilei.ro) is a free personal routine and circadian education web app built by Reverb Digital (SC Kalki Drim Magazin SRL). Nothing in the app constitutes medical advice, diagnosis, or treatment. Consult a physician before starting breathing protocols if you have sleep, respiratory, or cardiovascular conditions.</p>
       <h2>2. Schedule customization and Google integration</h2>
-      <p>Users may customize activities, timings, and optionally link their schedule to a dedicated secondary Google Calendar ("Arhitectura Zilei"). Synchronization depends on Google API availability and user-granted permissions.</p>
+      <p>Users may customize activities, timings, and optionally sync with their Google account: app state (schedule, checkmarks, journal) in private Google Drive app storage (<code>drive.appdata</code>) and routine events in a dedicated secondary Google Calendar ("Arhitectura Zilei", <code>calendar.app.created</code>), without touching the primary calendar. Synchronization depends on Google API availability and user-granted permissions.</p>
       <h2>3. Privacy</h2>
       <p>Data handling is fully detailed in our <a href="/confidentialitate/">Privacy Policy</a>.</p>
       <h2>4. Contact</h2>
@@ -96,7 +96,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-fa
     document.querySelectorAll("#langSw button").forEach(function(btn){ btn.setAttribute("aria-pressed", btn.dataset.l === l ? "true" : "false"); });
   }
   document.querySelectorAll("#langSw button").forEach(function(btn){ btn.onclick = function(){ setL(btn.dataset.l); }; });
-  if ((navigator.language || "").slice(0,2) === "en" && document.referrer.indexOf("/en") >= 0) setL("en");
+  var qLang = new URLSearchParams(location.search).get("lang");
+  if (qLang === "en" || qLang === "ro") setL(qLang);
+  else if (document.referrer.indexOf("/en") >= 0 || (navigator.language || "").slice(0,2) === "en") setL("en");
 })();
 </script>
 </body>
