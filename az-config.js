@@ -10,7 +10,7 @@
     version: "2.0.0",
     // OAuth 2.0 Web Client ID din Google Cloud Console (proiect „Arhitectura Zilei”).
     // Este un identificator public (nu secret); originea autorizată: https://arhitecturazilei.ro
-    googleClientId: "",
+    googleClientId: "424351831437-hk8hrrmudrcdu2h1hsk1d9kpt9moi7g4.apps.googleusercontent.com",
     calendarName: "Arhitectura Zilei",
     calendarDescRo: "Rutina zilnică personalizată pe arhitecturazilei.ro — notificări pe telefon și ceas.",
     calendarDescEn: "Your personalized daily routine from arhitecturazilei.ro — notifications on phone and watch.",
