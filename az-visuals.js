@@ -376,39 +376,53 @@
       drawerBg.hidden = true;
     }
 
-    function toggleLayout() {
-      mode = setLayoutMode(mode === "atelier" ? "atlas" : "atelier");
+    function switchLayout(targetMode) {
+      var next = targetMode === "atlas" ? "atlas" : "atelier";
+      if (next === mode) return;
+      mode = setLayoutMode(next);
       render();
       if (opts.onLayoutChange) opts.onLayoutChange(mode);
       if (opts.toast) {
         var L = opts.getLang() === "en" ? 1 : 0;
         opts.toast(mode === "atelier"
-          ? (L ? "Switched to Atelier layout (left sidebar)" : "Aspect schimbat: Atelier (bară laterală)")
-          : (L ? "Switched to Atlas layout (top menu & bands)" : "Aspect schimbat: Atlas (meniu sus și benzi)"));
+          ? (L ? "Variant B · Atelier (sidebar layout)" : "Varianta B · Atelier (bară laterală)")
+          : (L ? "Variant A · Atlas (top menu & bands)" : "Varianta A · Atlas (meniu sus & benzi)"));
       }
+    }
+
+    function toggleLayout() {
+      switchLayout(mode === "atelier" ? "atlas" : "atelier");
     }
 
     function renderLayoutToggleBtn(compact) {
       var L = opts.getLang() === "en" ? 1 : 0;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = compact ? "az-layout-btn compact" : "az-layout-btn";
-      btn.dataset.layoutToggle = "1";
-      var nextIsAtlas = mode === "atelier";
-      var label = nextIsAtlas
-        ? (L ? "Atlas (top menu)" : "Atlas (meniu sus)")
-        : (L ? "Atelier (sidebar)" : "Atelier (bară laterală)");
-      var shortLab = mode === "atelier" ? "Atelier" : "Atlas";
-      btn.title = L
-        ? ("Current: " + shortLab + " — click to switch to " + label)
-        : ("Acum: " + shortLab + " — apasă pentru a comuta la " + label);
-      btn.setAttribute("aria-label", btn.title);
-      btn.innerHTML =
-        (mode === "atelier" ? ICONS.layoutAtelier : ICONS.layoutAtlas) +
-        '<span>' + shortLab + '</span>' +
-        '<span class="az-layout-swap">' + (L ? "Switch" : "Schimbă") + '</span>';
-      btn.onclick = toggleLayout;
-      return btn;
+      var box = document.createElement("div");
+      box.className = compact ? "az-ab-switch compact" : "az-ab-switch";
+      box.dataset.layoutToggle = "1";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", L ? "Switch between Variant A (Atlas) and Variant B (Atelier)" : "Schimbă între Varianta A (Atlas) și Varianta B (Atelier)");
+
+      var bA = document.createElement("button");
+      bA.type = "button";
+      bA.className = "az-ab-opt" + (mode === "atlas" ? " active" : "");
+      bA.dataset.mode = "atlas";
+      bA.setAttribute("aria-pressed", mode === "atlas" ? "true" : "false");
+      bA.title = L ? "Variant A · Atlas (top menu & 2-column editorial bands)" : "Varianta A · Atlas (meniu sus & pași pe 2 coloane)";
+      bA.innerHTML = '<b>A</b><span class="az-ab-name"> · Atlas</span>';
+      bA.onclick = function () { switchLayout("atlas"); };
+
+      var bB = document.createElement("button");
+      bB.type = "button";
+      bB.className = "az-ab-opt" + (mode === "atelier" ? " active" : "");
+      bB.dataset.mode = "atelier";
+      bB.setAttribute("aria-pressed", mode === "atelier" ? "true" : "false");
+      bB.title = L ? "Variant B · Atelier (left sidebar workspace)" : "Varianta B · Atelier (bară laterală stânga)";
+      bB.innerHTML = '<b>B</b><span class="az-ab-name"> · Atelier</span>';
+      bB.onclick = function () { switchLayout("atelier"); };
+
+      box.appendChild(bA);
+      box.appendChild(bB);
+      return box;
     }
 
     function renderSidebar() {
@@ -530,9 +544,9 @@
         }
       }
 
-      // Adăugăm butonul de comutare Atelier ↔ Atlas + butonul Meniu mobil în topbar
+      // Adăugăm comutatorul clar A (Atlas) | B (Atelier) + butonul Meniu mobil în topbar
       if (tools) {
-        var oldTog = tools.querySelector(".az-layout-btn");
+        var oldTog = tools.querySelector(".az-ab-switch, .az-layout-btn");
         if (oldTog) oldTog.remove();
         var tog = renderLayoutToggleBtn(true);
         var thEl = document.getElementById("themeBtn");
@@ -630,6 +644,12 @@
 
       var ft = document.createElement("div");
       ft.className = "az-dr-foot";
+      var abWrap = document.createElement("div");
+      abWrap.className = "az-dr-abrow";
+      abWrap.innerHTML = '<span>' + (L ? "Layout" : "Aspect") + '</span>';
+      abWrap.appendChild(renderLayoutToggleBtn(false));
+      ft.appendChild(abWrap);
+
       var thBtn = document.createElement("button");
       thBtn.type = "button";
       thBtn.className = "btn ghost";

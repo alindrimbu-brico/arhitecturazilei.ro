@@ -15,20 +15,21 @@
     theta: {
       id: "theta",
       hz: 6,
-      carrierL: 128,      // Centrat exact pe C3 (130.81 Hz) -> 100% consonant cu Cmaj9
-      carrierR: 134,      // Diferență exactă 6.0 Hz -> Theta
-      padFreqs: [130.81, 196.0, 261.63, 329.63], // Cmaj/add9 cald, pur, fără disonanțe
-      melodyPool: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25], // Pentatonic C major pur
-      phrases: [[0, 2, 3], [3, 2, 0], [1, 3, 5], [4, 3, 2], [2, 4, 5]],
-      filterCutoff: 640,
-      chimeMs: [3800, 6200],
+      carrierL: 192,      // Centrat pe G3 (196 Hz) — audibil și pe laptop, consonant cu Cmaj9
+      carrierR: 198,      // Diferență exactă 6.0 Hz -> Theta
+      padFreqs: [196.0, 261.63, 329.63, 392.0, 493.88], // Cmaj9/G cald, bogat în medii (audibil pe orice difuzor)
+      melodyPool: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25], // Pentatonic C major cald (C4–E5)
+      phrases: [[0, 2, 3, 5], [5, 3, 2, 0], [1, 3, 4, 6], [4, 3, 2, 1], [2, 3, 5, 7]],
+      filterCutoff: 1450,
+      filterSweep: 320,
+      chimeMs: [1800, 3100],
       name: ["Theta", "Theta"],
       label: ["Theta · 6 Hz", "Theta · 6 Hz"],
       shortLabel: ["Theta 6Hz", "Theta 6Hz"],
       badge: ["6 Hz", "6 Hz"],
       desc: [
-        "Relaxare profundă, vizualizare, trezire și pregătire de somn · acord cald C major + 128/134 Hz",
-        "Deep relaxation, visualization, waking & sleep prep · warm C major pad + 128/134 Hz"
+        "Relaxare profundă, vizualizare, trezire și pregătire de somn · acord cald Cmaj9 + 192/198 Hz",
+        "Deep relaxation, visualization, waking & sleep prep · warm Cmaj9 pad + 192/198 Hz"
       ],
       when: [
         "Ideal la trezire, vizualizare și seara înainte de culcare",
@@ -38,20 +39,21 @@
     alpha: {
       id: "alpha",
       hz: 10,
-      carrierL: 191,      // Centrat exact pe G3 (196.00 Hz) -> 100% consonant cu Gmaj
-      carrierR: 201,      // Diferență exactă 10.0 Hz -> Alpha
-      padFreqs: [196.0, 246.94, 293.66, 392.0], // G major luminos și limpede
-      melodyPool: [293.66, 329.63, 392.0, 440.0, 493.88, 587.33], // Pentatonic G major melodios
-      phrases: [[0, 2, 4], [2, 3, 5], [1, 2, 4], [5, 4, 2], [3, 2, 0]],
-      filterCutoff: 900,
-      chimeMs: [3000, 5100],
+      carrierL: 256,      // Centrat pe C4 (261.6 Hz) — curat și audibil pe orice difuzor
+      carrierR: 266,      // Diferență exactă 10.0 Hz -> Alpha
+      padFreqs: [261.63, 329.63, 392.0, 440.0, 523.25], // C6/Am7 luminos și limpede
+      melodyPool: [293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99], // Pentatonic luminos (D4–G5)
+      phrases: [[1, 2, 4, 6], [4, 5, 6, 4], [0, 2, 3, 5], [6, 5, 4, 2], [2, 4, 6, 7]],
+      filterCutoff: 1900,
+      filterSweep: 380,
+      chimeMs: [1400, 2400],
       name: ["Alpha", "Alpha"],
       label: ["Alpha · 10 Hz", "Alpha · 10 Hz"],
       shortLabel: ["Alpha 10Hz", "Alpha 10Hz"],
       badge: ["10 Hz", "10 Hz"],
       desc: [
-        "Calm lucid, focalizare lină, citit și lucru creativ peste zi · acord luminos G major + 191/201 Hz",
-        "Calm alertness, smooth focus, reading & daytime creative work · bright G major pad + 191/201 Hz"
+        "Calm lucid, focalizare lină, citit și lucru creativ peste zi · acord luminos C6 + 256/266 Hz",
+        "Calm alertness, smooth focus, reading & daytime creative work · bright C6 pad + 256/266 Hz"
       ],
       when: [
         "Ideal dimineața, la citit, jurnal și blocuri de concentrare",
@@ -78,7 +80,7 @@
         };
       }
     } catch (e) {}
-    return { mode: "theta", volume: 0.65 };
+    return { mode: "theta", volume: 0.75 };
   }
 
   function savePrefs(p) {
@@ -147,6 +149,11 @@
   function ensureContext() {
     var AC = global.AudioContext || global.webkitAudioContext;
     if (!AC) return null;
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
     if (!ctx) {
       try { ctx = new AC(); } catch (e) { return null; }
     }
@@ -201,36 +208,50 @@
     var oscs = [];
     var disc = [];
 
-    // Master gain blând (plafonat <= 0.25 ca să fie mereu cald și odihnitor)
+    // Limitator/compresor blând pe ieșire: sunet clar și plin pe difuzoare fără clipping
+    var outNode = ac.destination;
+    if (typeof ac.createDynamicsCompressor === "function") {
+      var comp = ac.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-8, now);
+      comp.knee.setValueAtTime(14, now);
+      comp.ratio.setValueAtTime(4, now);
+      comp.attack.setValueAtTime(0.012, now);
+      comp.release.setValueAtTime(0.22, now);
+      comp.connect(ac.destination);
+      outNode = comp;
+      disc.push(comp);
+    }
+
+    // Master gain clar audibil (-15..-12 dBFS RMS la volum implicit, fade-in rapid 0.35s)
     var master = ac.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(prefs.volume * 0.24, now + 1.1);
-    master.connect(ac.destination);
+    master.gain.linearRampToValueAtTime(prefs.volume * 0.98, now + 0.35);
+    master.connect(outNode);
     disc.push(master);
 
-    // 1. Filtru cald low-pass pentru pad & melodie
+    // 1. Filtru cald low-pass pentru pad & melodie (1.45-1.9 kHz: cald dar clar pe orice difuzor de laptop/telefon)
     var padFilter = ac.createBiquadFilter();
     padFilter.type = "lowpass";
     padFilter.frequency.setValueAtTime(m.filterCutoff, now);
-    padFilter.Q.setValueAtTime(0.65, now);
+    padFilter.Q.setValueAtTime(0.7, now);
     padFilter.connect(master);
     disc.push(padFilter);
 
-    // LFO lent de respirație pe filtru (~11 secunde/ciclu)
+    // LFO lent de respirație pe filtru (~10 secunde/ciclu -> mișcare organică vie)
     var filterLfo = ac.createOscillator();
     var filterLfoGain = ac.createGain();
     filterLfo.type = "sine";
-    filterLfo.frequency.setValueAtTime(0.09, now);
-    filterLfoGain.gain.setValueAtTime(140, now);
+    filterLfo.frequency.setValueAtTime(0.1, now);
+    filterLfoGain.gain.setValueAtTime(m.filterSweep || 320, now);
     filterLfo.connect(filterLfoGain);
     filterLfoGain.connect(padFilter.frequency);
     filterLfo.start(now);
     oscs.push(filterLfo);
     disc.push(filterLfoGain);
 
-    // 2. Pad armonic cald (4 voci subtile detunate ușor pentru căldură orchestrală)
+    // 2. Pad armonic cald (5 voci subtile detunate ușor pentru efect de cor/sintetizator ambient)
     var padBus = ac.createGain();
-    padBus.gain.setValueAtTime(0.32, now);
+    padBus.gain.setValueAtTime(0.46, now);
     padBus.connect(padFilter);
     disc.push(padBus);
 
@@ -239,14 +260,14 @@
       var g = ac.createGain();
       o.type = idx % 2 === 0 ? "triangle" : "sine";
       o.frequency.setValueAtTime(freq, now);
-      o.detune.setValueAtTime((idx - 1.5) * 4.5, now);
-      g.gain.setValueAtTime(idx === 0 ? 0.24 : 0.16, now);
+      o.detune.setValueAtTime((idx - 2) * 5.0, now);
+      g.gain.setValueAtTime(idx === 1 ? 0.24 : 0.17, now);
 
       var vLfo = ac.createOscillator();
       var vLfoG = ac.createGain();
       vLfo.type = "sine";
-      vLfo.frequency.setValueAtTime(0.05 + idx * 0.017, now);
-      vLfoG.gain.setValueAtTime(0.042, now);
+      vLfo.frequency.setValueAtTime(0.06 + idx * 0.019, now);
+      vLfoG.gain.setValueAtTime(0.045, now);
       vLfo.connect(vLfoG);
       vLfoG.connect(g.gain);
       vLfo.start(now);
@@ -258,15 +279,15 @@
       disc.push(g, vLfoG);
     });
 
-    // 3. Strat binaural stereo pur (Theta 6 Hz / Alpha 10 Hz) + shimmer subtil pentru difuzor
+    // 3. Strat binaural stereo pur (Theta 6 Hz / Alpha 10 Hz) + puls izocronic blând audibil și pe difuzor
     var binBus = ac.createGain();
-    binBus.gain.setValueAtTime(0.16, now);
+    binBus.gain.setValueAtTime(0.24, now);
 
     var isoLfo = ac.createOscillator();
     var isoGain = ac.createGain();
     isoLfo.type = "sine";
     isoLfo.frequency.setValueAtTime(m.hz, now);
-    isoGain.gain.setValueAtTime(0.02, now);
+    isoGain.gain.setValueAtTime(0.04, now);
     isoLfo.connect(isoGain);
     isoGain.connect(binBus.gain);
     isoLfo.start(now);
@@ -275,7 +296,7 @@
 
     var binFilter = ac.createBiquadFilter();
     binFilter.type = "lowpass";
-    binFilter.frequency.setValueAtTime(340, now);
+    binFilter.frequency.setValueAtTime(520, now);
     binBus.connect(binFilter);
     binFilter.connect(master);
     disc.push(binFilter);
@@ -311,23 +332,23 @@
     oscR.start(now);
     oscs.push(oscL, oscR);
 
-    // 4. Bus melodic cu ecou cald (delay stereo blând)
+    // 4. Bus melodic bogat cu ecou stereo cald (note tip harpă/kalimba moale, clare și pe laptop)
     var melBus = ac.createGain();
-    melBus.gain.setValueAtTime(0.52, now);
+    melBus.gain.setValueAtTime(0.75, now);
     var delay = ac.createDelay(1.2);
-    delay.delayTime.setValueAtTime(modeId === "theta" ? 0.58 : 0.44, now);
+    delay.delayTime.setValueAtTime(modeId === "theta" ? 0.48 : 0.38, now);
     var fb = ac.createGain();
-    fb.gain.setValueAtTime(0.32, now);
+    fb.gain.setValueAtTime(0.38, now);
     var echoFilter = ac.createBiquadFilter();
     echoFilter.type = "lowpass";
-    echoFilter.frequency.setValueAtTime(950, now);
+    echoFilter.frequency.setValueAtTime(1600, now);
 
-    melBus.connect(padFilter);
+    melBus.connect(master);
     melBus.connect(delay);
     delay.connect(echoFilter);
     echoFilter.connect(fb);
     fb.connect(delay);
-    echoFilter.connect(padFilter);
+    echoFilter.connect(master);
     disc.push(melBus, delay, fb, echoFilter);
 
     var scene = {
@@ -352,14 +373,14 @@
       o1.frequency.setValueAtTime(freq, t0);
       o2.frequency.setValueAtTime(freq * 2, t0);
 
-      var a = amp || 0.16;
+      var a = amp || 0.24;
       g1.gain.setValueAtTime(0.0001, t0);
-      g1.gain.linearRampToValueAtTime(a, t0 + 0.18);
-      g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.9);
+      g1.gain.linearRampToValueAtTime(a, t0 + 0.08);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.4);
 
       g2.gain.setValueAtTime(0.0001, t0);
-      g2.gain.linearRampToValueAtTime(a * 0.22, t0 + 0.12);
-      g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.9);
+      g2.gain.linearRampToValueAtTime(a * 0.28, t0 + 0.05);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6);
 
       var target = scene.melBus;
       var panner = null;
@@ -397,11 +418,11 @@
         var f = m.melodyPool[poolIdx % m.melodyPool.length];
         var pan = ((noteStep % 3) - 1) * 0.35; // stânga ușor, centru, dreapta ușor
 
-        playNote(f, 0, 0.16, pan);
+        playNote(f, 0, 0.24, pan);
         // Din când în când, un ecou armonic pentru căldură melodică
         if (noteStep === ph.length - 1) {
           var harmIdx = (poolIdx + 2) % m.melodyPool.length;
-          playNote(m.melodyPool[harmIdx], 0.65, 0.085, -pan);
+          playNote(m.melodyPool[harmIdx], 0.45, 0.14, -pan);
         }
 
         noteStep++;
@@ -414,15 +435,32 @@
         var minMs = m.chimeMs[0];
         var maxMs = m.chimeMs[1];
         var nextMs = endOfPhrase
-          ? maxMs + Math.round(Math.random() * 1800)
-          : Math.round(minMs * 0.68) + Math.round(Math.random() * (maxMs - minMs) * 0.5);
+          ? maxMs + Math.round(Math.random() * 900)
+          : Math.round(minMs * 0.65) + Math.round(Math.random() * (maxMs - minMs) * 0.45);
         scene.chimeTimer = setTimeout(triggerChime, nextMs);
       } else {
-        scene.chimeTimer = setTimeout(triggerChime, 2500);
+        scene.chimeTimer = setTimeout(triggerChime, 800);
       }
     }
 
-    scene.chimeTimer = setTimeout(triggerChime, 650);
+    // Prima notă caldă intră imediat la 180 ms; dacă AudioContext se deblochează async, reluăm automat
+    scene.chimeTimer = setTimeout(triggerChime, 180);
+    if (ac.state !== "running" && typeof ac.resume === "function") {
+      try {
+        var rp = ac.resume();
+        if (rp && typeof rp.then === "function") {
+          rp.then(function () {
+            if (!scene.stopped && playing && activeScene === scene) {
+              var tNow = ac.currentTime;
+              try {
+                holdGainAt(master.gain, tNow);
+                master.gain.linearRampToValueAtTime(prefs.volume * 0.98, tNow + 0.3);
+              } catch (e) {}
+            }
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
     return scene;
   }
 
@@ -477,14 +515,14 @@
 
   function setVolume(vol) {
     var num = Number(vol);
-    var v = Math.max(0.05, Math.min(1, isNaN(num) ? 0.65 : num));
+    var v = Math.max(0.05, Math.min(1, isNaN(num) ? 0.75 : num));
     prefs.volume = v;
     savePrefs(prefs);
     if (playing && ctx && activeScene && activeScene.master) {
       try {
         var now = ctx.currentTime;
         holdGainAt(activeScene.master.gain, now);
-        activeScene.master.gain.setTargetAtTime(v * 0.24, now, 0.08);
+        activeScene.master.gain.setTargetAtTime(v * 0.98, now, 0.08);
       } catch (e) {}
     }
     emit();
@@ -579,12 +617,22 @@
 
       wrap.querySelectorAll(".az-aud-m").forEach(function (mb) {
         mb.onclick = function () {
+          var L = getLang() === "en" ? 1 : 0;
           var targetMode = mb.dataset.mode;
+          if (!isSupported()) {
+            setMode(targetMode, false);
+            if (curOpts && curOpts.toast) {
+              curOpts.toast(L ? "Web Audio is not supported in this browser" : "Browserul nu suportă redarea audio Web Audio");
+            }
+            return;
+          }
           var wasPlaying = playing;
-          setMode(targetMode, false);
-          if (wasPlaying && curOpts && curOpts.toast) {
-            var L = getLang() === "en" ? 1 : 0;
-            curOpts.toast(L ? ("Switched to " + MODES[targetMode].label[1]) : ("Comutat pe " + MODES[targetMode].label[0]));
+          // Un singur clic pe Theta 6Hz sau Alpha 10Hz pornește direct frecvența (sau comută lin dacă deja cântă)
+          setMode(targetMode, true);
+          if (curOpts && curOpts.toast) {
+            curOpts.toast(wasPlaying
+              ? (L ? ("Switched to " + MODES[targetMode].label[1]) : ("Comutat pe " + MODES[targetMode].label[0]))
+              : (L ? ("Playing " + MODES[targetMode].label[1]) : ("Redare pornită: " + MODES[targetMode].label[0])));
           }
         };
       });
