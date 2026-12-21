@@ -65,8 +65,28 @@ body .sec-title h2 {
   html[data-layout="atelier"] body {
     padding-left: var(--az-sb-w);
   }
+  /* În Atelier (B): bara de sus rămâne MEREU vizibilă ca Workspace Bar (Audio Theta/Alpha, Google, Aspect, Temă Light/Dark, RO/EN) */
   html[data-layout="atelier"] .topbar {
+    display: block;
+  }
+  html[data-layout="atelier"] .topbar .wrap {
+    max-width: var(--az-max-atelier);
+    padding: 0 36px;
+  }
+  html[data-layout="atelier"] .topbar .topbar-in {
+    height: 56px;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  html[data-layout="atelier"] .topbar .brand,
+  html[data-layout="atelier"] .topbar .tabs,
+  html[data-layout="atelier"] .topbar .streak {
     display: none;
+  }
+  html[data-layout="atelier"] .topbar .tools-right {
+    margin-left: auto;
+    border-left: none;
+    padding-left: 0;
   }
   html[data-layout="atelier"] .az-sidebar {
     display: flex;
@@ -79,7 +99,7 @@ body .sec-title h2 {
     z-index: 40;
     background: var(--surface);
     border-right: 1px solid var(--line);
-    padding: 18px 14px 16px;
+    padding: 16px 14px 14px;
     overflow-y: auto;
     scrollbar-width: thin;
   }
@@ -217,7 +237,8 @@ body .sec-title h2 {
 
 .az-sb-item.active .az-sb-badge {
   background: var(--accent);
-  color: #fff;
+  color: var(--ground);
+  font-weight: 600;
 }
 
 /* Dock jos în Sidebar */
@@ -228,14 +249,6 @@ body .sec-title h2 {
   display: flex;
   flex-direction: column;
   gap: 9px;
-}
-
-.az-sb-auth .az-top-gbtn,
-.az-sb-auth .az-top-user {
-  width: 100%;
-  justify-content: center;
-  height: 38px;
-  font-size: 13.5px;
 }
 
 .az-sb-streak {
@@ -316,12 +329,6 @@ body .sec-title h2 {
   display: none;
 }
 
-.az-sb-utils {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .az-sb-install {
   margin-left: auto;
   display: inline-flex;
@@ -347,26 +354,556 @@ body .sec-title h2 {
   height: 14px;
 }
 
-/* ---------- TOPBAR GRUPAT (Atlas A pe desktop + compact pe mobil) ---------- */
+.az-sb-install-full {
+  margin-left: 0;
+  width: 100%;
+  justify-content: center;
+  height: 36px;
+  border-radius: 10px;
+}
+
+/* ---------- BUTON TEMĂ LIGHT / DARK (MEREU VIZIBIL, CU ETICHETĂ CLARĂ PE DESKTOP) ---------- */
+#themeBtn.az-theme-pill,
+#calThemeBtn.az-theme-pill {
+  width: auto;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 11px;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--ground);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#themeBtn.az-theme-pill:hover,
+#calThemeBtn.az-theme-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+
+#themeBtn.az-theme-pill svg,
+#calThemeBtn.az-theme-pill svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.az-theme-lbl {
+  line-height: 1;
+}
+
+@media (max-width: 1120px) {
+  #themeBtn.az-theme-pill,
+  #calThemeBtn.az-theme-pill {
+    width: 34px;
+    padding: 0;
+  }
+  #themeBtn.az-theme-pill .az-theme-lbl,
+  #calThemeBtn.az-theme-pill .az-theme-lbl {
+    display: none;
+  }
+}
+
+/* Dark Mode: butonul Google integrat armonios + contrast ridicat pe cipuri audio și popover */
+:root[data-theme="dark"] .az-top-gbtn {
+  background: #1E1A33;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .az-top-gbtn:hover {
+  background: #272242;
+  border-color: var(--accent);
+}
+:root[data-theme="dark"] .az-aud-m.active {
+  background: color-mix(in oklab, var(--accent) 26%, var(--surface-2));
+  border: 1px solid color-mix(in oklab, var(--accent) 52%, transparent);
+  color: #F6F4FF;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .az-audio-ctl.is-playing .az-aud-m.active {
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .az-aud-pop {
+  background: #1E1A33;
+  border-color: color-mix(in oklab, var(--accent) 35%, var(--line-strong));
+  box-shadow: 0 18px 46px -8px rgba(0, 0, 0, 0.72);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .az-top-gbtn {
+    background: #1E1A33;
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  :root:not([data-theme="light"]) .az-top-gbtn:hover {
+    background: #272242;
+    border-color: var(--accent);
+  }
+  :root:not([data-theme="light"]) .az-aud-m.active {
+    background: color-mix(in oklab, var(--accent) 26%, var(--surface-2));
+    border: 1px solid color-mix(in oklab, var(--accent) 52%, transparent);
+    color: #F6F4FF;
+    box-shadow: none;
+  }
+  :root:not([data-theme="light"]) .az-audio-ctl.is-playing .az-aud-m.active {
+    color: #FFFFFF;
+  }
+  :root:not([data-theme="light"]) .az-aud-pop {
+    background: #1E1A33;
+    border-color: color-mix(in oklab, var(--accent) 35%, var(--line-strong));
+    box-shadow: 0 18px 46px -8px rgba(0, 0, 0, 0.72);
+  }
+}
+
+/* ---------- CONTROL AUDIO MELODIOS THETA (6 Hz) & ALPHA (10 Hz) ---------- */
+.az-audio-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.az-audio-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: var(--ground);
+  border: 1px solid var(--line-strong);
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.az-audio-ctl.is-playing {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 13%, transparent);
+}
+
+.az-aud-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: filter 0.16s, background 0.16s;
+}
+
+.az-aud-play:hover {
+  filter: brightness(1.08);
+}
+
+.az-aud-ico {
+  display: inline-flex;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+}
+
+.az-aud-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+.az-aud-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.az-audio-ctl.is-playing .az-aud-eq {
+  display: inline-flex;
+}
+
+.az-aud-eq i {
+  display: block;
+  width: 2px;
+  height: 5px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: azEqBar 0.95s ease-in-out infinite alternate;
+}
+
+.az-aud-eq i:nth-child(2) {
+  animation-delay: 0.22s;
+  height: 10px;
+}
+
+.az-aud-eq i:nth-child(3) {
+  animation-delay: 0.45s;
+  height: 7px;
+}
+
+@keyframes azEqBar {
+  0% { transform: scaleY(0.38); }
+  100% { transform: scaleY(1); }
+}
+
+.az-aud-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface-2) 70%, transparent);
+}
+
+.az-aud-m {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.az-aud-m span {
+  font-size: 10px;
+  opacity: 0.9;
+  margin-left: 2px;
+}
+
+.az-aud-m:hover {
+  color: var(--ink);
+}
+
+.az-aud-m.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.az-audio-ctl.is-playing .az-aud-m.active {
+  color: var(--accent);
+}
+
+.az-aud-volwrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.az-aud-volbtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition: background 0.15s, color 0.15s;
+}
+
+.az-aud-volbtn:hover,
+.az-aud-volbtn[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.az-aud-volbtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.az-aud-pop {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 90;
+  width: 264px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.3);
+}
+
+.az-aud-pop[hidden] {
+  display: none;
+}
+
+.az-aud-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.az-aud-pop-head b {
+  color: var(--ink);
+}
+
+.az-aud-pct {
+  font-size: 11.5px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.az-aud-range,
+.az-aud-card-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.az-aud-pop-desc {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+
+/* Card complet Frecvențe în Instrumente */
+.az-aud-card {
+  background: linear-gradient(145deg, color-mix(in oklab, var(--accent) 6%, var(--surface)), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.25s;
+}
+
+.az-aud-card.is-playing {
+  border-color: var(--accent);
+}
+
+.az-aud-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.az-aud-card-top h3 {
+  font-size: 24px;
+  margin-top: 4px;
+  color: var(--ink);
+}
+
+.az-aud-card-sub {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+
+.az-aud-bigbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.az-aud-big-ico {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+}
+
+.az-aud-big-ico svg {
+  width: 15px;
+  height: 15px;
+}
+
+.az-aud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.az-aud-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  text-align: left;
+  transition: border-color 0.18s, background 0.18s, transform 0.14s;
+}
+
+.az-aud-opt:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.az-aud-opt.active {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+}
+
+.az-aud-opt-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.az-aud-opt-ico {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  display: inline-flex;
+}
+
+.az-aud-opt-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.az-aud-opt-head b {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.az-aud-opt-pill {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.az-aud-card.is-playing .az-aud-opt.active .az-aud-opt-pill {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.az-aud-opt-desc {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.48;
+}
+
+.az-aud-opt-when {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.az-aud-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.az-aud-volbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  min-width: 220px;
+}
+
+.az-aud-volbar input {
+  width: 120px;
+}
+
+.az-aud-card-pct {
+  min-width: 34px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.az-aud-tip {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* ---------- TOPBAR GRUPAT (Atlas A pe 2 rânduri curate + Atelier Workspace Bar + Mobil) ---------- */
 body .topbar {
-  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  background: color-mix(in oklab, var(--surface) 93%, transparent);
   backdrop-filter: blur(16px);
+  z-index: 35;
 }
 
 body .topbar .wrap {
-  max-width: 1440px;
-  padding: 0 20px;
+  max-width: var(--az-max-atlas);
+  padding: 0 32px;
 }
 
 body .topbar .topbar-in {
-  height: 70px;
+  height: auto;
+  min-height: 56px;
   gap: 10px;
+}
+
+/* Atlas (A) desktop: 2 niveluri editoriale curate aliniate exact cu conținutul paginii */
+@media (min-width: 1024px) {
+  html[data-layout="atlas"] .topbar .topbar-in {
+    flex-wrap: wrap;
+    padding: 8px 32px 0;
+    row-gap: 8px;
+  }
+  html[data-layout="atlas"] .topbar .streak {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--ground);
+  }
+  html[data-layout="atlas"] .topbar .brand {
+    order: 1;
+    margin-right: 8px;
+  }
+  html[data-layout="atlas"] .topbar .az-audio-top {
+    order: 2;
+  }
+  html[data-layout="atlas"] .topbar .tools-right {
+    order: 3;
+    margin-left: auto;
+    border-left: none;
+    padding-left: 0;
+  }
+  html[data-layout="atlas"] .topbar .tabs {
+    order: 4;
+    flex: 1 0 100%;
+    margin-left: 0;
+    padding: 8px 0 9px;
+    border-top: 1px solid var(--line);
+    justify-content: flex-start;
+  }
+  html[data-layout="atelier"] .topbar .az-aud-pop {
+    right: auto;
+    left: 0;
+  }
 }
 
 body .topbar .tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   margin-left: auto;
   overflow-x: auto;
   scrollbar-width: none;
@@ -375,7 +912,7 @@ body .topbar .tabs {
 .az-tabs-grp {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   padding: 3px;
   border-radius: 999px;
   background: color-mix(in oklab, var(--surface-2) 65%, transparent);
@@ -390,32 +927,26 @@ body .topbar .tabs {
   width: 1px;
   height: 20px;
   background: var(--line-strong);
-  margin: 0 3px;
+  margin: 0 4px;
   flex: 0 0 1px;
 }
 
 body .topbar .tab {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 9px;
-  font-size: 13px;
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 
 body .topbar .tools-right {
   gap: 8px;
   padding-left: 10px;
+  flex-shrink: 0;
 }
 
-@media (max-width: 1340px) and (min-width: 1024px) {
-  body .topbar .az-tab-ico {
-    display: none;
-  }
-  body .topbar .tab {
-    padding: 6px 8px;
-    font-size: 12.5px;
-  }
+@media (max-width: 1120px) and (min-width: 1024px) {
   body .topbar .streak .lab {
     display: none;
   }
@@ -615,12 +1146,12 @@ body .topbar .tab[aria-selected="true"] .az-tab-ico {
 .az-wcard-now {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 9.5px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--wc);
-  color: #fff;
+  color: var(--ground);
 }
 
 .az-wcard-name {
@@ -635,9 +1166,22 @@ body .topbar .tab[aria-selected="true"] .az-tab-ico {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   font-size: 11px;
-  color: var(--ink-3);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+@media (max-width: 1200px) and (min-width: 760px) {
+  .az-wcard {
+    padding: 10px 10px;
+  }
+  .az-wcard-name {
+    font-size: 16.5px;
+  }
+  .az-wcard-meta {
+    font-size: 10px;
+  }
 }
 
 .az-wcard-cnt {
@@ -690,7 +1234,7 @@ body .rail {
 
 .az-today-aside {
   position: sticky;
-  top: 24px;
+  top: 74px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -994,7 +1538,7 @@ body .ov-card {
 .az-prog-top {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
-  gap: 24px;
+  gap: 36px;
   align-items: stretch;
   margin-bottom: 20px;
 }
@@ -1320,29 +1864,39 @@ body .ov-card {
 }
 
 @media (max-width: 1023px) {
-  body {
+  body:has(#azMobNav) {
     padding-bottom: 72px;
   }
   body .wrap {
     padding: 0 18px;
   }
-  body .topbar .topbar-in {
-    height: 58px;
-    flex-wrap: nowrap;
-    padding: 0;
+  body .topbar .wrap {
+    padding: 0 16px;
   }
+  body .topbar .topbar-in {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: nowrap;
+    padding: 7px 16px;
+    gap: 8px;
+  }
+  /* Nu ascundem NICIODATĂ Temă (#themeBtn), Limbă (#lang) sau Audio (#azAudioTop)! */
   body .topbar .tabs,
   body .topbar .streak,
-  body .topbar .lang,
-  body .topbar #themeBtn,
   body .topbar .az-layout-btn {
     display: none;
   }
-  body .topbar .tools-right {
+  body .topbar .brand b {
+    font-size: 16.5px;
+  }
+  body .topbar .az-audio-top {
     margin-left: auto;
+  }
+  body .topbar .tools-right {
+    margin-left: 0;
     border-left: none;
     padding-left: 0;
-    gap: 8px;
+    gap: 6px;
   }
   .az-mob-menu-btn {
     display: grid;
@@ -1359,27 +1913,20 @@ body .ov-card {
   .az-dial-svg {
     max-width: 210px;
   }
-  /* Pe mobil: 5 carduri orizontale lizibile integral (scroll snap lin, zero Tr.../D...) */
+  /* Pe tabletă / fereastră 760–1023px: toate cele 5 carduri stau în grid fără niciun clipping pe Noaptea/ACUM */
   .az-wstrip {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 10px;
-    padding-bottom: 6px;
-    scrollbar-width: none;
-  }
-  .az-wstrip::-webkit-scrollbar {
-    display: none;
-  }
-  .az-wcard {
-    flex: 0 0 162px;
-    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
   }
   .az-overview-band {
     padding: 24px 16px;
     margin-top: 40px;
   }
   .az-somn-toc {
+    grid-template-columns: 1fr;
+  }
+  .az-aud-grid {
     grid-template-columns: 1fr;
   }
   /* Bară fixă jos pe mobil */
@@ -1424,6 +1971,120 @@ body .ov-card {
   }
 }
 
+@media (max-width: 940px) and (min-width: 741px) {
+  body .topbar .az-aud-txt,
+  body .topbar .az-aud-m span {
+    display: none;
+  }
+  body .topbar .az-aud-play {
+    padding: 0 9px;
+  }
+  body .topbar .az-top-user .az-uname {
+    max-width: 66px;
+  }
+}
+
+/* Sub 760px: cele 5 carduri de ferestre trec în bandă glisabilă cu indiciu subtil pe dreapta */
+@media (max-width: 759px) {
+  .az-wstrip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    padding: 0 18px 6px 0;
+    scrollbar-width: none;
+  }
+  .az-wstrip::-webkit-scrollbar {
+    display: none;
+  }
+  .az-wcard {
+    flex: 0 0 156px;
+    scroll-snap-align: start;
+  }
+}
+
+/* Sub 740px (inclusiv 390px mobil și stare logată Google): 2 rânduri curate, 0 overflow orizontal! */
+@media (max-width: 740px) {
+  body .topbar .wrap {
+    padding: 0 12px;
+  }
+  body .topbar .topbar-in {
+    flex-wrap: wrap;
+    padding: 6px 12px 8px;
+    row-gap: 7px;
+    column-gap: 6px;
+  }
+  body .topbar .brand {
+    order: 1;
+    gap: 7px;
+  }
+  body .topbar .brand b {
+    font-size: 15.5px;
+  }
+  body .topbar .tools-right {
+    order: 2;
+    margin-left: auto;
+    gap: 5px;
+  }
+  body .topbar .az-audio-top {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+  body .topbar .az-audio-ctl {
+    width: 100%;
+    justify-content: space-between;
+    padding: 3px 5px;
+  }
+  body .topbar .az-aud-txt,
+  body .topbar .az-aud-m span {
+    display: inline;
+  }
+  body .topbar .az-aud-play {
+    padding: 0 11px 0 9px;
+  }
+  body .topbar .az-aud-modes {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  body .topbar .az-aud-m {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 0 6px;
+  }
+  body .topbar #themeBtn.az-theme-pill,
+  body .topbar .az-mob-menu-btn {
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+  }
+  body .topbar .lang a {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+  body .topbar .az-top-gbtn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  body .topbar .az-top-gbtn span {
+    display: none;
+  }
+  body .topbar .az-top-user {
+    height: 32px;
+    padding: 2px 6px 2px 2px;
+    max-width: 56px;
+  }
+  body .topbar .az-top-user .az-uname {
+    display: none;
+  }
+  body .topbar .az-aud-pop {
+    right: 0;
+    width: min(280px, calc(100vw - 28px));
+  }
+}
+
 @media (max-width: 620px) {
   body .wrap {
     padding: 0 14px;
@@ -1436,5 +2097,14 @@ body .ov-card {
   }
   body .step {
     padding: 15px 14px;
+  }
+  .az-aud-card {
+    padding: 16px 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .az-aud-eq i {
+    animation: none;
   }
 }

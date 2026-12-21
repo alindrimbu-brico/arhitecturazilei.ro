@@ -729,7 +729,7 @@ kbd{
     <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-v="rutina" aria-selected="true">Rutina</button><button class="tab" role="tab" data-v="program" aria-selected="false">Program</button><button class="tab" role="tab" data-v="instrumente" aria-selected="false">Instrumente</button><button class="tab" role="tab" data-v="jurnal" aria-selected="false">Jurnal</button><button class="tab" role="tab" data-v="progres" aria-selected="false">Progres</button><button class="tab" role="tab" data-v="somn" aria-selected="false">Somn</button><button class="tab" role="tab" data-v="repere" aria-selected="false">Repere</button><button class="tab" role="tab" data-v="traditii" aria-selected="false">Tradiții</button><button class="tab" role="tab" data-v="stiinta" aria-selected="false">Știința</button></nav>
     <div class="tools-right">
       <div id="azTopAuth" class="az-top-auth"></div>
-      <button class="iconbtn" id="themeBtn" data-mode="auto" aria-label="Temă: după sistem — apasă pentru temă luminoasă" title="Temă: după sistem — apasă pentru temă luminoasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"></path></svg></button>
+      <button class="iconbtn az-theme-pill" id="themeBtn" data-mode="light" aria-label="Temă luminoasă (Light) — apasă pentru Întunecat (Dark)" title="Temă luminoasă (Light) — apasă pentru Întunecat (Dark)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"></path></svg><span class="az-theme-lbl">Luminos</span></button>
       <div class="lang" id="lang"><a href="/" aria-current="page" hreflang="ro">RO</a><a href="/en/" hreflang="en">EN</a></div>
       <div class="streak">
         <span class="num mono" id="streakNum">0</span>
@@ -817,6 +817,7 @@ kbd{
       <p class="sub" data-t="instLead">Sesiunea completă de dimineață, protocolul de vizualizare în 6 pași, 8 ritmuri de respirație dirijată și declarațiile tale personale — toate într-un singur loc.</p>
     </div>
     <div class="session" id="session"><p class="eyebrow">Sesiunea de dimineață</p><h3 class="" style="font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 17px; margin-top: 8px; line-height: 1.35; color: var(--ink-2);">Cele trei practici ale dimineții, legate într-o singură secvență de șaptesprezece minute. Pornești o dată; trece singură de la una la alta.</h3><div class="ses-steps"><div class="ses-step"><b>Respirație</b><span>5:00</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div><div class="ses-step"><b>Vizualizare</b><span>10:00</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div><div class="ses-step"><b>Jurnal</b><span>—</span><div class="ses-bar"><div class="ses-fill" style="width: 0%;"></div></div></div></div><div class="viz-bar"><button class="btn primary">Pornește sesiunea</button></div></div>
+    <div id="azAudioCard"></div>
     <div class="sec-title" style="margin-top:0"><h2 data-t="vizTitleSec">Protocolul de vizualizare</h2><span class="line"></span></div>
     <div class="card">
       <p class="eyebrow" data-t="vizEyebrow">10 minute · 6 pași · dimineața și înainte de somn</p>
@@ -1093,7 +1094,7 @@ kbd{
     </div>
     <div class="foot-bottom">
       <span><span data-t="footBottomL">Arhitectura Zilei · construit pentru folosință zilnică</span> · <a href="/calendar/">Calendar</a> · <a href="/confidentialitate/">Confidențialitate</a> · <a href="/termeni/">Termeni</a></span>
-      <span data-th="keysHint">Scurtături: <kbd>1</kbd>–<kbd>9</kbd> file · <kbd>S</kbd> cronometru · <kbd>T</kbd> temă · <kbd>L</kbd> limbă</span>
+      <span data-th="keysHint">Scurtături: <kbd>1</kbd>–<kbd>9</kbd> file · <kbd>S</kbd> cronometru · <kbd>M</kbd> sunet · <kbd>T</kbd> temă · <kbd>L</kbd> limbă</span>
     </div>
   </div>
 </footer>
@@ -1107,6 +1108,7 @@ kbd{
 <script src="/az-config.js"></script>
 <script src="/az-schedule.js"></script>
 <script src="/az-google.js"></script>
+<script src="/az-audio.js"></script>
 <script src="/az-visuals.js"></script>
 <script>
 /* =========================================================
@@ -1229,7 +1231,7 @@ const UI = {
   copied:["Copiat în clipboard","Copied to the clipboard"],
   imported:["Date importate","Data imported"],
   importBad:["Textul lipit nu e o copie validă","The pasted text is not a valid backup"],
-  keysHint:["Scurtături: <kbd>1</kbd>–<kbd>9</kbd> file · <kbd>S</kbd> cronometru · <kbd>T</kbd> temă · <kbd>L</kbd> limbă","Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> tabs · <kbd>S</kbd> timer · <kbd>T</kbd> theme · <kbd>L</kbd> language"],
+  keysHint:["Scurtături: <kbd>1</kbd>–<kbd>9</kbd> file · <kbd>S</kbd> cronometru · <kbd>M</kbd> sunet · <kbd>T</kbd> temă · <kbd>L</kbd> limbă","Shortcuts: <kbd>1</kbd>–<kbd>9</kbd> tabs · <kbd>S</kbd> timer · <kbd>M</kbd> sound · <kbd>T</kbd> theme · <kbd>L</kbd> language"],
   tradLayer:["Stratul tradițional","The traditional layer"],
   tradHint:["Zece practici din yoga, ayurveda și taoism, așezate peste rutină","Ten practices from yoga, ayurveda and Taoism, layered onto the routine"],
   tradition:["Tradiție și ce se poate spune azi","Tradition, and what can be said today"],
@@ -1314,9 +1316,11 @@ const UI = {
   footBottomL:["Arhitectura Zilei · construit pentru folosință zilnică","Arhitectura Zilei · built for daily use"],
   footBottomR:["Lumină dimineața · execuție ziua · liniște seara","Light in the morning · execution by day · quiet at night"],
   toTop:["Înapoi sus","Back to top"],
-  themeAuto:["Temă: după sistem — apasă pentru temă luminoasă","Theme: follows your system — click for the light theme"],
-  themeLight:["Temă: luminoasă — apasă pentru temă întunecată","Theme: light — click for the dark theme"],
-  themeDark:["Temă: întunecată — apasă pentru a reveni la sistem","Theme: dark — click to go back to your system setting"],
+  themeAuto:["Temă: după sistem — apasă pentru a schimba","Theme: follows system — click to switch"],
+  themeLight:["Temă luminoasă (Light) — apasă pentru Întunecat (Dark)","Light theme — click for Dark"],
+  themeDark:["Temă întunecată (Dark) — apasă pentru Luminos (Light)","Dark theme — click for Light"],
+  themeLightLbl:["Luminos","Light"],
+  themeDarkLbl:["Întunecat","Dark"],
   ph:{
     in:["Inspiră","Inhale"], hold:["Ține","Hold"], out:["Expiră","Exhale"],
     more:["Încă puțin aer","A little more air"], longOut:["Expiră lung","Long exhale"],
@@ -3198,6 +3202,12 @@ document.addEventListener("keydown",e=>{
   const k=(e.key||"").toLowerCase();
   if(k==="t"){ $("#themeBtn").click(); }
   else if(k==="l"){ LANG=LANG==="ro"?"en":"ro"; S.lang=LANG; save("ui"); renderAll(); }
+  else if(k==="m" && window.AZAudio){
+    if(!AZAudio.isSupported()){ toast(LANG==="en"?"Web Audio is not supported in this browser":"Browserul nu suportă redarea audio Web Audio"); return; }
+    const on=AZAudio.toggle();
+    const st=AZAudio.getState();
+    toast(on?(LANG==="en"?"Playing "+st.meta.label[1]:"Redare pornită: "+st.meta.label[0]):(LANG==="en"?"Ambient sound stopped":"Frecvență oprită"));
+  }
   else if(k==="s"){
     if(ses.on){ ses.run?sesPause():sesResume(); }
     else if(view==="instrumente"){ $("#vizPlay").click(); }
@@ -3400,18 +3410,28 @@ const THEME_ICON={
   light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>',
   dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 019.4 3.5a8.7 8.7 0 1011.1 11.1z"/></svg>'
 };
+function effectiveTheme(){
+  if(S.theme==="dark" || S.theme==="light") return S.theme;
+  return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+}
 function renderTheme(){
   const b=$("#themeBtn");
-  b.dataset.mode=S.theme;
-  b.innerHTML=THEME_ICON[S.theme];
-  const lab = S.theme==="auto" ? U("themeAuto") : (S.theme==="light" ? U("themeLight") : U("themeDark"));
+  const eff=effectiveTheme();
+  b.dataset.mode=eff;
+  b.innerHTML=THEME_ICON[eff]+'<span class="az-theme-lbl">'+(eff==="dark"?U("themeDarkLbl"):U("themeLightLbl"))+'</span>';
+  const lab = eff==="dark" ? U("themeDark") : U("themeLight");
   b.setAttribute("aria-label",lab);
   b.setAttribute("title",lab);
 }
 $("#themeBtn").onclick=()=>{
-  S.theme=THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];
+  S.theme = effectiveTheme()==="dark" ? "light" : "dark";
   save("ui"); applyTheme(); renderTheme();
+  if(azShell) azShell.render();
 };
+if(window.matchMedia){
+  const mqDark=window.matchMedia("(prefers-color-scheme: dark)");
+  if(mqDark && mqDark.addEventListener) mqDark.addEventListener("change",()=>{ if(S.theme==="auto") renderTheme(); });
+}
 function applyStatic(){
   renderTheme();
   document.querySelectorAll("[data-t]").forEach(n=>{ n.textContent=U(n.dataset.t); });
@@ -3458,6 +3478,7 @@ function renderAll(){
   if($("#tradSwitch")) $("#tradSwitch").setAttribute("aria-pressed",!!S.trad);
   renderStreak();
   if(azEditor) azEditor.render();
+  if(azAudioCard) azAudioCard.sync();
   if(window.AZGoogle) AZGoogle.renderTopButton($("#azTopAuth"));
   if(azShell) azShell.render();
   if(view==="jurnal") renderJournal();
@@ -3513,6 +3534,10 @@ if(window.AZSchedule && $("#azEditorRoot")){
     toast:(m)=>toast(m),
     toastUndo:(m,fn)=>toast(m,fn)
   });
+}
+let azAudioCard=null;
+if(window.AZAudio && $("#azAudioCard")){
+  azAudioCard=AZAudio.mountCard($("#azAudioCard"),{ getLang:()=>LANG, toast:(m)=>toast(m) });
 }
 if(window.AZVisuals){
   azShell=AZVisuals.mountShell({

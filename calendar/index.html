@@ -20,7 +20,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <link rel="stylesheet" href="/az-app.css">
-<link rel="stylesheet" href="/az-layout.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
@@ -60,14 +59,17 @@ a{color:var(--accent);text-underline-offset:3px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .eyebrow{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-3)}
 .wrap{max-width:1340px;margin:0 auto;padding:0 28px}
-.top{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--surface) 92%,transparent);
+.top{position:sticky;top:0;z-index:35;background:color-mix(in oklab,var(--surface) 93%,transparent);
   backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:14px;height:68px}
-.top b{font-family:"Newsreader",serif;font-weight:600;font-size:19px;letter-spacing:-.02em}
-.top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
-.top nav{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.top nav a.back-pill{font-size:13.5px;font-weight:500;color:var(--ink);text-decoration:none;padding:6px 13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
-.top nav a.back-pill:hover{border-color:var(--accent);color:var(--accent)}
+body .top .top-in{display:flex;align-items:center;gap:12px;height:auto;min-height:64px;padding:8px 28px}
+.top-brand{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto}
+.top b{font-family:"Newsreader",serif;font-weight:600;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.top .az-audio-top{margin-left:6px}
+.top nav{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;flex-shrink:0}
+.top nav a.back-pill,.cal-mob-back a.back-pill{font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;padding:6px 13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.top nav a.back-pill:hover,.cal-mob-back a.back-pill:hover{border-color:var(--accent);color:var(--accent)}
+.cal-mob-back{display:none;margin-top:14px}
 .iconbtn{width:34px;height:34px;border-radius:999px;border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--ink-2)}
 .iconbtn:hover{background:var(--surface-2);border-color:var(--accent);color:var(--accent)}
 .iconbtn svg{width:16px;height:16px}
@@ -107,23 +109,59 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   border-radius:999px;background:var(--ink);color:var(--ground);font-size:13.5px;font-weight:500;
   opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1160px) and (min-width:741px){
+  .top .az-aud-txt,.top .az-aud-m span{display:none}
+  .top .az-aud-play{padding:0 9px}
+  .top nav a.back-pill{padding:5px 10px;font-size:12.5px}
+  .top .az-top-user .az-uname{max-width:72px}
+}
+@media (max-width:900px) and (min-width:741px){
+  body .top .top-in{padding:8px 16px;gap:8px}
+  .top b{font-size:16.5px}
+  .top nav a.back-pill{display:none}
+  .cal-mob-back{display:block}
+}
+@media (max-width:740px){
+  body .top .top-in{flex-wrap:wrap;min-height:0;padding:7px 12px 8px;row-gap:7px;column-gap:6px}
+  .top-brand{order:1}
+  .top b{font-size:15.5px}
+  .top nav{order:2;margin-left:auto;gap:5px !important}
+  .top nav a.back-pill{display:none}
+  .cal-mob-back{display:block}
+  .top .az-audio-top{order:3;flex:1 0 100%;margin-left:0}
+  .top .az-audio-ctl{width:100%;justify-content:space-between;padding:3px 5px}
+  .top .az-aud-txt,.top .az-aud-m span{display:inline}
+  .top .az-aud-play{padding:0 11px 0 9px}
+  .top .az-aud-modes{flex:1 1 auto;justify-content:center}
+  .top .az-aud-m{flex:1 1 auto;text-align:center;padding:0 6px}
+  .top #calThemeBtn.az-theme-pill{min-width:32px;width:32px;height:32px}
+  .top .lang button{padding:4px 7px;font-size:10.5px}
+  .top .az-top-gbtn{width:32px;height:32px;padding:0;justify-content:center}
+  .top .az-top-gbtn span{display:none}
+  .top .az-top-user{height:32px;padding:2px 6px 2px 2px;max-width:56px}
+  .top .az-top-user .az-uname{display:none}
+  .top .az-aud-pop{right:0;width:min(280px,calc(100vw - 28px))}
+}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01ms !important}}
 </style>
+<link rel="stylesheet" href="/az-layout.css">
 </head>
 <body>
 
 <div class="top"><div class="wrap top-in">
-  <span class="dot"></span><b><a href="/" id="brandHome" style="color:inherit;text-decoration:none">Arhitectura Zilei</a></b>
+  <span class="top-brand"><span class="dot"></span><b><a href="/" id="brandHome" style="color:inherit;text-decoration:none">Arhitectura Zilei</a></b></span>
+  <div id="azAudioTop" class="az-audio-top"></div>
   <nav>
     <a href="/" id="navHome" class="back-pill">← Înapoi la aplicație</a>
     <div id="azTopAuth" class="az-top-auth"></div>
-    <button type="button" class="iconbtn" id="calThemeBtn" aria-label="Temă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"></path></svg></button>
+    <button type="button" class="iconbtn az-theme-pill" id="calThemeBtn" aria-label="Temă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"></path></svg><span class="az-theme-lbl">Luminos</span></button>
     <div class="lang" id="lang"><button type="button" data-l="ro">RO</button><button type="button" data-l="en">EN</button></div>
   </nav>
 </div></div>
 
 <main class="wrap">
-  <div class="az-prog-top" style="margin-top:24px">
+  <div class="cal-mob-back"><a href="/" id="navHomeMob" class="back-pill">← Înapoi la aplicație</a></div>
+  <div class="az-prog-top" style="margin-top:20px">
     <div class="hero" style="padding:8px 0">
       <p class="eyebrow" id="eyebrow"></p>
       <h1 id="h1"></h1>
@@ -151,6 +189,7 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
 <script src="/az-config.js"></script>
 <script src="/az-schedule.js"></script>
 <script src="/az-google.js"></script>
+<script src="/az-audio.js"></script>
 <script>
 (function(){
   const KEY = "arhitectura-zilei.v1";
@@ -180,9 +219,30 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   }
 
   let S = loadState();
+  const CAL_THEME_ICON = {
+    light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 12H2M22 12h-2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 019.4 3.5a8.7 8.7 0 1011.1 11.1z"/></svg>'
+  };
+  function effectiveTheme(){
+    if (S.theme === "dark" || S.theme === "light") return S.theme;
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
   function applyTheme(){
     if (S.theme === "dark" || S.theme === "light") document.documentElement.setAttribute("data-theme", S.theme);
     else document.documentElement.removeAttribute("data-theme");
+  }
+  function renderCalTheme(){
+    const b = document.getElementById("calThemeBtn");
+    if (!b) return;
+    const eff = effectiveTheme();
+    const isEn = typeof LANG === "string" && LANG === "en";
+    b.dataset.mode = eff;
+    b.innerHTML = CAL_THEME_ICON[eff] + '<span class="az-theme-lbl">' + (eff === "dark" ? (isEn ? "Dark" : "Întunecat") : (isEn ? "Light" : "Luminos")) + '</span>';
+    const lab = eff === "dark"
+      ? (isEn ? "Dark theme — click for Light" : "Temă întunecată (Dark) — apasă pentru Luminos (Light)")
+      : (isEn ? "Light theme — click for Dark" : "Temă luminoasă (Light) — apasă pentru Întunecat (Dark)");
+    b.setAttribute("aria-label", lab);
+    b.setAttribute("title", lab);
   }
   applyTheme();
   // Accent circadian dinamic identic cu aplicația principală
@@ -202,11 +262,15 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   const calThBtn = document.getElementById("calThemeBtn");
   if (calThBtn) {
     calThBtn.onclick = () => {
-      const ord = ["auto","light","dark"];
-      S.theme = ord[(ord.indexOf(S.theme) + 1) % ord.length];
+      S.theme = effectiveTheme() === "dark" ? "light" : "dark";
       applyTheme();
+      renderCalTheme();
       saveState(S, true);
     };
+  }
+  if (window.matchMedia) {
+    const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mqDark && mqDark.addEventListener) mqDark.addEventListener("change", () => { if (S.theme === "auto") renderCalTheme(); });
   }
 
   let LANG = (S.lang === "ro" || S.lang === "en") ? S.lang : ((navigator.language || "ro").slice(0,2) === "en" ? "en" : "ro");
@@ -268,6 +332,13 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
   }
 
   let editor = null;
+  let calAudio = null;
+  if (window.AZAudio && document.getElementById("azAudioTop")) {
+    calAudio = AZAudio.mountTopControl(document.getElementById("azAudioTop"), {
+      getLang: () => LANG,
+      toast: (m) => toast(m)
+    });
+  }
 
   function applyLang(){
     const li = L();
@@ -279,6 +350,8 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
     const navH = document.getElementById("navHome");
     navH.textContent = LANG === "en" ? "← Back to full app" : "← Înapoi la aplicație";
     navH.href = LANG === "en" ? "/en/" : "/";
+    const navHM = document.getElementById("navHomeMob");
+    if (navHM) { navHM.textContent = navH.textContent; navHM.href = navH.href; }
     const bH = document.getElementById("brandHome");
     if (bH) bH.href = LANG === "en" ? "/en/" : "/";
     const fH = document.getElementById("fHome");
@@ -297,6 +370,8 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
       im.appendChild(d);
     });
     document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === LANG ? "true" : "false"));
+    renderCalTheme();
+    if (calAudio) calAudio.sync();
     if (editor) editor.render();
     if (window.AZGoogle) AZGoogle.renderTopButton(document.getElementById("azTopAuth"));
   }
@@ -342,6 +417,16 @@ footer{margin-top:52px;padding:24px 0 46px;border-top:1px solid var(--line);
     if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key || "").toLowerCase() === "z") {
       if (editor && editor.undo()) e.preventDefault();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = (e.key || "").toLowerCase();
+    if (k === "t" && calThBtn) { calThBtn.click(); }
+    else if (k === "m" && window.AZAudio) {
+      if (!AZAudio.isSupported()) { toast(LANG === "en" ? "Web Audio is not supported in this browser" : "Browserul nu suportă redarea audio Web Audio"); return; }
+      const on = AZAudio.toggle();
+      const st = AZAudio.getState();
+      toast(on ? (LANG === "en" ? "Playing " + st.meta.label[1] : "Redare pornită: " + st.meta.label[0]) : (LANG === "en" ? "Ambient sound stopped" : "Frecvență oprită"));
     }
   });
 

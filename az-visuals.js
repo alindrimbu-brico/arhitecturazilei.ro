@@ -417,7 +417,6 @@
       var dayDone = opts.getTodayDone ? opts.getTodayDone() : 0;
       var dayTot = opts.getTodayTot ? opts.getTodayTot() : 26;
       var st = opts.getStreak ? opts.getStreak() : 0;
-      var langCode = opts.getLang();
 
       sidebar.innerHTML = "";
 
@@ -459,14 +458,9 @@
       });
       sidebar.appendChild(nav);
 
-      // Bottom utility dock (Google, Streak, Layout B↔A, Theme, RO/EN, Install PWA)
+      // Bottom utility dock compact (Streak + Instalare aplicație — Temă, RO/EN, Audio, Google și Layout stau mereu sus în bara de lucru)
       var dock = document.createElement("div");
       dock.className = "az-sb-dock";
-
-      var authWrap = document.createElement("div");
-      authWrap.id = "azSideAuth";
-      authWrap.className = "az-sb-auth";
-      dock.appendChild(authWrap);
 
       // Streak clar cu etichetă completă
       var streakCard = document.createElement("div");
@@ -476,47 +470,15 @@
         '<span class="mono az-sb-spct">' + (dayTot ? Math.round((dayDone / dayTot) * 100) : 0) + '% ' + (L ? "today" : "azi") + '</span>';
       dock.appendChild(streakCard);
 
-      // Comutator Layout Atelier (B) ↔ Atlas (A)
-      dock.appendChild(renderLayoutToggleBtn(false));
-
-      // Rând utilitare: Temă + RO/EN + Instalare aplicație
-      var row = document.createElement("div");
-      row.className = "az-sb-utils";
-
-      var thBtn = document.createElement("button");
-      thBtn.type = "button";
-      thBtn.className = "iconbtn";
-      var mainTh = document.getElementById("themeBtn");
-      if (mainTh) {
-        thBtn.innerHTML = mainTh.innerHTML;
-        thBtn.dataset.mode = mainTh.dataset.mode || "auto";
-        thBtn.title = mainTh.title || "";
-        thBtn.setAttribute("aria-label", mainTh.getAttribute("aria-label") || "Theme");
-        thBtn.onclick = function () { mainTh.click(); };
-      }
-      row.appendChild(thBtn);
-
-      var langSw = document.createElement("div");
-      langSw.className = "lang";
-      langSw.innerHTML =
-        '<a href="/" hreflang="ro"' + (langCode === "ro" ? ' aria-current="page"' : '') + '>RO</a>' +
-        '<a href="/en/" hreflang="en"' + (langCode === "en" ? ' aria-current="page"' : '') + '>EN</a>';
-      row.appendChild(langSw);
-
       var instBtn = document.createElement("button");
       instBtn.type = "button";
-      instBtn.className = "az-sb-install";
-      instBtn.innerHTML = ICONS.install + '<span>' + (L ? "App" : "App") + '</span>';
+      instBtn.className = "az-sb-install az-sb-install-full";
+      instBtn.innerHTML = ICONS.install + '<span>' + (L ? "Install app" : "Instalează aplicația") + '</span>';
       instBtn.title = L ? "Install app on phone or desktop" : "Instalează aplicația pe telefon sau desktop";
       instBtn.onclick = function () { if (global.azTriggerPwaInstall) global.azTriggerPwaInstall(); };
-      row.appendChild(instBtn);
+      dock.appendChild(instBtn);
 
-      dock.appendChild(row);
       sidebar.appendChild(dock);
-
-      if (global.AZGoogle && global.AZGoogle.renderTopButton) {
-        global.AZGoogle.renderTopButton(authWrap);
-      }
     }
 
     function renderTopbarGrouped() {
@@ -549,8 +511,26 @@
         });
       }
 
-      // Adăugăm butonul de comutare Atelier ↔ Atlas + butonul Meniu mobil în topbar
+      // Slot dedicat Audio Theta / Alpha (mereu vizibil în bara de sus pe orice lățime și aspect)
+      var topIn = document.querySelector(".topbar .topbar-in");
       var tools = document.querySelector(".topbar .tools-right");
+      if (topIn && tools) {
+        var audSlot = document.getElementById("azAudioTop");
+        if (!audSlot) {
+          audSlot = document.createElement("div");
+          audSlot.id = "azAudioTop";
+          audSlot.className = "az-audio-top";
+          topIn.insertBefore(audSlot, tools);
+        }
+        if (global.AZAudio && global.AZAudio.mountTopControl) {
+          global.AZAudio.mountTopControl(audSlot, {
+            getLang: opts.getLang,
+            toast: opts.toast
+          });
+        }
+      }
+
+      // Adăugăm butonul de comutare Atelier ↔ Atlas + butonul Meniu mobil în topbar
       if (tools) {
         var oldTog = tools.querySelector(".az-layout-btn");
         if (oldTog) oldTog.remove();
@@ -568,6 +548,8 @@
           mb.innerHTML = ICONS.menu;
           mb.onclick = openDrawer;
           tools.appendChild(mb);
+        } else {
+          oldMobMenu.setAttribute("aria-label", L ? "Open full menu" : "Deschide meniul complet");
         }
       }
     }
