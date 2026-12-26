@@ -114,7 +114,7 @@ a{color:var(--accent)}
 .faq summary::after{content:"+";color:var(--ink-3);font-weight:400}
 .faq details[open] summary::after{content:"–"}
 .faq details p{padding:0 0 16px;color:var(--ink-2);font-size:14.5px}
-.footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.footer{padding:34px 0 60px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;text-align:center}
 .footer a{color:var(--ink-2)}
 
 /* ---------- app shell ---------- */
